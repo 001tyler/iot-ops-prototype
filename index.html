@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>McD BOSS · IoT 报警规则配置</title>
+  <link rel="stylesheet" href="assets/css/common.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-mark" aria-hidden="true">M</span>
+        <span class="logo-text">McD BOSS</span>
+      </div>
+      <div class="sidebar-search">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input type="text" placeholder="查询" aria-label="查询菜单" />
+        <kbd class="search-kbd">Ctrl K</kbd>
+      </div>
+      <nav class="sidebar-menu" id="sidebar-menu">
+        <div class="menu-entry menu-top" data-page="home">
+          <span class="menu-icon menu-icon-home"></span>
+          <span class="menu-label">首页</span>
+        </div>
+
+        <div class="menu-branch is-collapsed">
+          <div class="menu-entry menu-top menu-branch-trigger" role="button" tabindex="0" aria-expanded="false">
+            <span class="menu-icon menu-icon-hr"></span>
+            <span class="menu-label">人事中心</span>
+            <span class="menu-chevron" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="menu-branch is-open">
+          <div class="menu-entry menu-top menu-branch-trigger" role="button" tabindex="0" aria-expanded="true">
+            <span class="menu-icon menu-icon-store"></span>
+            <span class="menu-label">门店中心</span>
+            <span class="menu-chevron" aria-hidden="true"></span>
+          </div>
+          <div class="menu-tree">
+            <div class="menu-branch is-open">
+              <div class="menu-entry menu-branch-trigger" role="button" tabindex="0" aria-expanded="true">
+                <span class="menu-label">IoT管理平台</span>
+                <span class="menu-chevron" aria-hidden="true"></span>
+              </div>
+              <div class="menu-tree">
+                <div class="menu-branch is-collapsed">
+                  <div class="menu-entry menu-branch-trigger" role="button" tabindex="0" aria-expanded="false">
+                    <span class="menu-label">设备接入</span>
+                    <span class="menu-chevron" aria-hidden="true"></span>
+                  </div>
+                  <div class="menu-tree">
+                    <div class="menu-entry menu-leaf">IOT设备同步</div>
+                    <div class="menu-entry menu-leaf">设备点表关联</div>
+                  </div>
+                </div>
+                <div class="menu-branch is-collapsed">
+                  <div class="menu-entry menu-branch-trigger" role="button" tabindex="0" aria-expanded="false">
+                    <span class="menu-label">设备数据监控</span>
+                    <span class="menu-chevron" aria-hidden="true"></span>
+                  </div>
+                  <div class="menu-tree">
+                    <div class="menu-entry menu-leaf" data-page="anomaly-records">异常记录</div>
+                    <div class="menu-entry menu-leaf" data-page="alarm-rules">预警规则配置</div>
+                    <div class="menu-entry menu-leaf">检测场景配置</div>
+                  </div>
+                </div>
+                <div class="menu-branch is-collapsed">
+                  <div class="menu-entry menu-branch-trigger" role="button" tabindex="0" aria-expanded="false">
+                    <span class="menu-label">设备管理</span>
+                    <span class="menu-chevron" aria-hidden="true"></span>
+                  </div>
+                  <div class="menu-tree">
+                    <div class="menu-entry menu-leaf" data-page="device-list">设备列表</div>
+                    <div class="menu-entry menu-leaf">餐厅列表</div>
+                  </div>
+                </div>
+                <div class="menu-branch menu-live is-open">
+                  <div class="menu-entry menu-branch-trigger" role="button" tabindex="0" aria-expanded="true">
+                    <span class="menu-label">运维管理</span>
+                    <span class="menu-chevron" aria-hidden="true"></span>
+                  </div>
+                  <div class="menu-tree">
+                    <div class="menu-entry menu-leaf" data-page="ops-overview">餐厅运维看板</div>
+                    <div class="menu-entry menu-leaf" data-page="ops-overview-plan">餐厅运维看板（新方案）</div>
+                    <div class="menu-entry menu-leaf" data-page="ops-direct-order">直营餐厅自主下单</div>
+                    <div class="menu-entry menu-leaf active" data-page="ops-offline-records">离线设备记录</div>
+                  </div>
+                </div>
+                <div class="menu-entry menu-leaf menu-external">
+                  <span class="menu-label">IoT平台</span>
+                  <span class="menu-ext-icon" aria-hidden="true">↗</span>
+                </div>
+                <div class="menu-entry menu-leaf menu-external">
+                  <span class="menu-label">能耗管家</span>
+                  <span class="menu-ext-icon" aria-hidden="true">↗</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="menu-branch is-collapsed">
+              <div class="menu-entry menu-branch-trigger" role="button" tabindex="0" aria-expanded="false">
+                <span class="menu-label">摄像头管理平台</span>
+                <span class="menu-chevron" aria-hidden="true"></span>
+              </div>
+              <div class="menu-tree">
+                <div class="menu-branch is-collapsed">
+                  <div class="menu-entry menu-branch-trigger" role="button" tabindex="0" aria-expanded="false">
+                    <span class="menu-label">CCTV离线预警</span>
+                    <span class="menu-chevron" aria-hidden="true"></span>
+                  </div>
+                  <div class="menu-tree">
+                    <div class="menu-entry menu-leaf">餐厅列表</div>
+                    <div class="menu-entry menu-leaf">预警明细</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-branch is-collapsed">
+          <div class="menu-entry menu-top menu-branch-trigger" role="button" tabindex="0" aria-expanded="false">
+            <span class="menu-icon menu-icon-finance"></span>
+            <span class="menu-label">财税中心</span>
+            <span class="menu-chevron" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="menu-branch is-collapsed">
+          <div class="menu-entry menu-top menu-branch-trigger" role="button" tabindex="0" aria-expanded="false">
+            <span class="menu-icon menu-icon-ai"></span>
+            <span class="menu-label">AI中心</span>
+            <span class="menu-chevron" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="menu-branch is-collapsed">
+          <div class="menu-entry menu-top menu-branch-trigger" role="button" tabindex="0" aria-expanded="false">
+            <span class="menu-icon menu-icon-platform"></span>
+            <span class="menu-label">平台中心</span>
+            <span class="menu-chevron" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="menu-branch is-collapsed">
+          <div class="menu-entry menu-top menu-branch-trigger" role="button" tabindex="0" aria-expanded="false">
+            <span class="menu-icon menu-icon-mine"></span>
+            <span class="menu-label">我的</span>
+            <span class="menu-chevron" aria-hidden="true"></span>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="top-bar">
+        <div class="tabs-wrap" id="tabs-wrap"></div>
+        <div class="top-bar-actions">
+          <div class="lang-switch">
+            <span class="lang-option is-active">中</span>
+            <span class="lang-option">En</span>
+          </div>
+          <button type="button" class="top-icon-btn" title="全屏">⛶</button>
+          <button type="button" class="top-icon-btn" title="通知">🔔</button>
+          <div class="user-avatar" title="用户"></div>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <div class="content-viewport">
+          <!-- 首页 -->
+          <div class="content-pane" data-page-id="home">
+            <div class="page-header">
+              <div class="breadcrumb"><span>首页</span></div>
+            </div>
+            <div class="placeholder-page">
+              <h2>McD BOSS · IoT 运维后台</h2>
+              <p>请从左侧菜单或顶部页签进入「报警规则配置」等业务页面。</p>
+            </div>
+          </div>
+
+          <!-- 设备列表 -->
+          <div class="content-pane" data-page-id="device-list">
+            <div class="page-header">
+              <div class="breadcrumb"><span>门店中心</span><span class="sep">/</span><span>设备列表</span></div>
+            </div>
+            <div class="placeholder-page">
+              <h2>设备列表</h2>
+              <p>原型占位页，可与报警规则列表通过顶部页签切换。</p>
+            </div>
+          </div>
+
+          <!-- 运维概览 -->
+          <div class="content-pane" data-page-id="ops-overview">
+            <div class="page-header ops-page-header">
+              <div class="breadcrumb"></div>
+              <button type="button" class="btn btn-primary" id="ops-view-toggle">拓扑图</button>
+            </div>
+
+            <div class="filter-card ops-scope-bar">
+              <div class="ops-scope-row">
+                <div class="ops-scope-block">
+                  <label class="ops-scope-title" for="ops-scope-select">数据范围</label>
+                  <select id="ops-scope-select" class="form-control ops-filter-select" aria-label="数据范围">
+                    <option value="national" selected>全国</option>
+                    <option value="northeast">东北市场</option>
+                    <option value="southeast">东南市场</option>
+                    <option value="southwest">西南市场</option>
+                    <option value="northwest">西北市场</option>
+                  </select>
+                </div>
+                <div class="ops-scope-block">
+                  <label class="ops-scope-title" for="ops-store-type-select">餐厅类型</label>
+                  <select id="ops-store-type-select" class="form-control ops-filter-select" aria-label="餐厅类型">
+                    <option value="all">全部类型</option>
+                    <option value="direct" selected>直营</option>
+                    <option value="indirect">非直营</option>
+                  </select>
+                </div>
+                <div class="ops-scope-block ops-store-block" id="ops-store-block">
+                  <label class="ops-scope-title" for="ops-store-query">餐厅</label>
+                  <input id="ops-store-query" class="form-control ops-store-query" type="search" placeholder="输入餐厅名称或编号" autocomplete="off" aria-label="餐厅名称或编号" />
+                </div>
+                <div class="ops-scope-block">
+                  <label class="ops-scope-title" for="ops-device-type-select">设备类型</label>
+                  <select id="ops-device-type-select" class="form-control ops-filter-select" aria-label="设备类型">
+                    <option value="all" selected>全部</option>
+                    <option value="meter">电表</option>
+                    <option value="water">水表</option>
+                    <option value="fridge">冰箱</option>
+                    <option value="cold">冷库</option>
+                    <option value="ac">空调</option>
+                  </select>
+                </div>
+                <div class="ops-scope-block ops-time-block">
+                  <span class="ops-scope-title">时间范围</span>
+                  <div class="ops-time-line">
+                    <div class="ops-scope-tabs" id="ops-time-tabs" role="tablist" aria-label="时间范围">
+                      <button type="button" class="ops-scope-tab is-active" data-time="week" role="tab" aria-selected="true">本周</button>
+                      <button type="button" class="ops-scope-tab" data-time="month" role="tab" aria-selected="false">本月</button>
+                      <button type="button" class="ops-scope-tab" data-time="halfYear" role="tab" aria-selected="false">近半年</button>
+                      <button type="button" class="ops-scope-tab" data-time="year" role="tab" aria-selected="false">近一年</button>
+                      <button type="button" class="ops-scope-tab" data-time="custom" role="tab" aria-selected="false">自定义时段</button>
+                    </div>
+                    <div class="ops-custom-range is-hidden" id="ops-custom-range">
+                      <input type="date" id="ops-custom-start" class="form-control ops-date-input" value="2026-11-04" aria-label="开始日期">
+                      <span class="ops-custom-sep">至</span>
+                      <input type="date" id="ops-custom-end" class="form-control ops-date-input" value="2026-11-10" aria-label="结束日期">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="ops-topo" class="ops-topo" hidden></div>
+
+            <div class="ops-kpi-row">
+              <div class="ops-kpi-card">
+                <div class="ops-kpi-label">工控机数量</div>
+                <div class="ops-kpi-value" id="ops-kpi-ipc-count">3,842</div>
+                <div class="ops-kpi-sub" id="ops-kpi-ipc-count-sub"></div>
+              </div>
+              <div class="ops-kpi-card">
+                <div class="ops-kpi-label">工控机接入率</div>
+                <div class="ops-kpi-value" id="ops-kpi-ipc-access">96.8<span class="ops-kpi-unit">%</span></div>
+                <div class="ops-kpi-sub" id="ops-kpi-ipc-access-sub">较昨日 <span class="ops-trend-up">+0.3%</span></div>
+              </div>
+              <div class="ops-kpi-card">
+                <div class="ops-kpi-label">工控机在线率</div>
+                <div class="ops-kpi-value" id="ops-kpi-ipc-online">94.2<span class="ops-kpi-unit">%</span></div>
+                <div class="ops-kpi-sub" id="ops-kpi-ipc-online-sub">较昨日 <span class="ops-trend-down">-0.5%</span></div>
+              </div>
+              <div class="ops-kpi-card">
+                <div class="ops-kpi-label">设备数量</div>
+                <div class="ops-kpi-value" id="ops-kpi-device-count">128,560</div>
+                <div class="ops-kpi-sub" id="ops-kpi-device-count-sub"></div>
+              </div>
+              <div class="ops-kpi-card">
+                <div class="ops-kpi-label">设备接入率</div>
+                <div class="ops-kpi-value" id="ops-kpi-device-access">91.5<span class="ops-kpi-unit">%</span></div>
+                <div class="ops-kpi-sub" id="ops-kpi-device-access-sub">较昨日 <span class="ops-trend-up">+0.2%</span></div>
+              </div>
+              <div class="ops-kpi-card">
+                <div class="ops-kpi-label">设备在线率</div>
+                <div class="ops-kpi-value" id="ops-kpi-device-online">88.3<span class="ops-kpi-unit">%</span></div>
+                <div class="ops-kpi-sub" id="ops-kpi-device-online-sub">较昨日 <span class="ops-trend-up">+0.1%</span></div>
+              </div>
+              <div class="ops-kpi-card">
+                <div class="ops-kpi-label" id="ops-kpi-store-pending-label">待部署门店</div>
+                <div class="ops-kpi-value" id="ops-kpi-store-pending">412</div>
+                <div class="ops-kpi-sub" id="ops-kpi-store-pending-sub"></div>
+              </div>
+              <div class="ops-kpi-card">
+                <div class="ops-kpi-label" id="ops-kpi-store-accepting-label">待验收门店</div>
+                <div class="ops-kpi-value" id="ops-kpi-store-accepting">856</div>
+                <div class="ops-kpi-sub" id="ops-kpi-store-accepting-sub"></div>
+              </div>
+              <div class="ops-kpi-card">
+                <div class="ops-kpi-label" id="ops-kpi-store-deferred-label">暂缓验收门店</div>
+                <div class="ops-kpi-value" id="ops-kpi-store-deferred">186</div>
+                <div class="ops-kpi-sub" id="ops-kpi-store-deferred-sub"></div>
+              </div>
+              <div class="ops-kpi-card">
+                <div class="ops-kpi-label" id="ops-kpi-store-rejected-label">验收不通过门店</div>
+                <div class="ops-kpi-value" id="ops-kpi-store-rejected">64</div>
+                <div class="ops-kpi-sub" id="ops-kpi-store-rejected-sub"></div>
+              </div>
+              <div class="ops-kpi-card">
+                <div class="ops-kpi-label" id="ops-kpi-store-accepted-label">已验收门店</div>
+                <div class="ops-kpi-value" id="ops-kpi-store-accepted">5,946</div>
+                <div class="ops-kpi-sub" id="ops-kpi-store-accepted-sub"></div>
+              </div>
+            </div>
+
+            <div class="ops-charts-grid dash-charts-grid">
+              <div class="chart-card">
+                <div class="chart-card-head">
+                  <h3 class="chart-card-title">工控机趋势分析</h3>
+                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                </div>
+                <div class="chart-card-body"><canvas id="chart-ipc-analysis" height="120"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-card-head">
+                  <h3 class="chart-card-title">设备趋势分析</h3>
+                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                </div>
+                <div class="chart-card-body"><canvas id="chart-device-analysis" height="120"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-card-head">
+                  <h3 class="chart-card-title">设备类型接入趋势</h3>
+                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                </div>
+                <div class="chart-card-body"><canvas id="chart-type-access-trend" height="120"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-card-head">
+                  <h3 class="chart-card-title">设备类型在线趋势</h3>
+                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                </div>
+                <div class="chart-card-body"><canvas id="chart-type-online-trend" height="120"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-card-head">
+                  <h3 class="chart-card-title">门店部署趋势</h3>
+                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                </div>
+                <div class="chart-card-body"><canvas id="chart-store-deploy-trend" height="120"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-card-head">
+                  <h3 class="chart-card-title">验收异常趋势</h3>
+                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                </div>
+                <div class="chart-card-body"><canvas id="chart-deferred-accept-trend" height="120"></canvas></div>
+              </div>
+            </div>
+
+            <div class="dash-mod table-card ops-engineering-card" data-dash-mod="category">
+              <div class="ops-section-title">设备健康度</div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>设备类型</th><th>设备总数</th><th>接入率</th><th>在线率</th><th>已完成验收率</th><th>已验收在线率</th><th>未验收在线率</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ops-health-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="dash-mod chart-card" data-dash-mod="stability-trend">
+              <div class="chart-card-head">
+                <h3 class="chart-card-title">设备稳定度趋势</h3>
+                <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+              </div>
+              <div class="dash-band-bar">
+                <span class="ops-scope-title">在线率区间</span>
+                <div class="ops-scope-tabs" id="ops-band-tabs" role="tablist" aria-label="在线率区间">
+                  <button type="button" class="ops-scope-tab" data-band="0-20" role="tab" aria-selected="false">0-20%</button>
+                  <button type="button" class="ops-scope-tab" data-band="20-50" role="tab" aria-selected="false">20-50%</button>
+                  <button type="button" class="ops-scope-tab" data-band="50-80" role="tab" aria-selected="false">50-80%</button>
+                  <button type="button" class="ops-scope-tab is-active" data-band="80-100" role="tab" aria-selected="true">80-100%</button>
+                </div>
+              </div>
+              <div class="chart-card-body"><canvas id="ops-chart-stability" height="120"></canvas></div>
+            </div>
+
+            <div class="dash-stable">
+              <div class="ops-section-title">IoT 在线设备稳定度</div>
+              <div class="dash-stable-body">
+                <div class="dash-stable-subtitle" data-device="meter water">水电表在线稳定性</div>
+                <div class="dash-mini-grid" data-device="meter water">
+                  <div class="dash-mini-card" data-device="meter">
+                    <div class="dash-mini-title">电表1分钟收数完整率分段统计</div>
+                    <table class="data-table dash-mini-table">
+                      <thead>
+                        <tr><th>1分钟收数率分段</th><th>门店数量<span>总门店数 6608</span></th><th>占比%</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr><td>[0,75)</td><td>113</td><td>1.7</td></tr>
+                        <tr><td>[75,85)</td><td>89</td><td>1.4</td></tr>
+                        <tr><td>[85,95)</td><td>439</td><td>6.7</td></tr>
+                        <tr><td>[95,98)</td><td>927</td><td>14.2</td></tr>
+                        <tr><td>[98,99)</td><td>884</td><td>13.6</td></tr>
+                        <tr><td>[99,100]</td><td>4055</td><td>62.3</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="dash-mini-card" data-device="water">
+                    <div class="dash-mini-title">水表1分钟收数完整分段统计</div>
+                    <table class="data-table dash-mini-table">
+                      <thead>
+                        <tr><th>1分钟收数率分段</th><th>门店数量<span>总门店数 6608</span></th><th>占比%</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr><td>[0,95)</td><td>144</td><td>2.2</td></tr>
+                        <tr><td>[95,98)</td><td>57</td><td>0.9</td></tr>
+                        <tr><td>[98,99)</td><td>23</td><td>0.4</td></tr>
+                        <tr><td>[99,99.5)</td><td>27</td><td>0.4</td></tr>
+                        <tr><td>[99.5,100]</td><td>6256</td><td>96.1</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="dash-stable-subtitle" data-device="cold fridge ac">设备在线稳定性</div>
+                <div class="dash-mini-grid" data-device="cold fridge ac">
+                  <div class="dash-mini-card" data-device="cold">
+                    <div class="dash-mini-title">冷库内机</div>
+                    <table class="data-table dash-mini-table">
+                      <thead><tr><th>10分钟收数率分段</th><th>门店数量<span>总门店数 4940</span></th><th>占比%</th></tr></thead>
+                      <tbody>
+                        <tr><td>[0,75)</td><td>161</td><td>3.0</td></tr>
+                        <tr><td>[75,85)</td><td>100</td><td>1.8</td></tr>
+                        <tr><td>[85,95)</td><td>218</td><td>4.0</td></tr>
+                        <tr><td>[95,98)</td><td>228</td><td>4.2</td></tr>
+                        <tr><td>[98,99)</td><td>95</td><td>1.8</td></tr>
+                        <tr><td>[99,100]</td><td>4618</td><td>85.2</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="dash-mini-card" data-device="cold">
+                    <div class="dash-mini-title">冷库外机</div>
+                    <table class="data-table dash-mini-table">
+                      <thead><tr><th>10分钟收数率分段</th><th>门店数量<span>总门店数 2567</span></th><th>占比%</th></tr></thead>
+                      <tbody>
+                        <tr><td>[0,75)</td><td>55</td><td>2.0</td></tr>
+                        <tr><td>[75,85)</td><td>32</td><td>1.2</td></tr>
+                        <tr><td>[85,95)</td><td>90</td><td>3.3</td></tr>
+                        <tr><td>[95,98)</td><td>117</td><td>4.3</td></tr>
+                        <tr><td>[98,99)</td><td>41</td><td>1.5</td></tr>
+                        <tr><td>[99,100]</td><td>2411</td><td>87.8</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="dash-mini-card" data-device="fridge">
+                    <div class="dash-mini-title">单温冰箱</div>
+                    <table class="data-table dash-mini-table">
+                      <thead><tr><th>10分钟收数率分段</th><th>门店数量<span>总门店数 5076</span></th><th>占比%</th></tr></thead>
+                      <tbody>
+                        <tr><td>[0,75)</td><td>877</td><td>15.5</td></tr>
+                        <tr><td>[75,85)</td><td>454</td><td>8.0</td></tr>
+                        <tr><td>[85,95)</td><td>301</td><td>5.3</td></tr>
+                        <tr><td>[95,98)</td><td>163</td><td>2.9</td></tr>
+                        <tr><td>[98,99)</td><td>32</td><td>0.6</td></tr>
+                        <tr><td>[99,100]</td><td>3838</td><td>67.7</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="dash-mini-card" data-device="fridge">
+                    <div class="dash-mini-title">双温冰箱</div>
+                    <table class="data-table dash-mini-table">
+                      <thead><tr><th>10分钟收数率分段</th><th>门店数量<span>总门店数 255</span></th><th>占比%</th></tr></thead>
+                      <tbody>
+                        <tr><td>[0,75)</td><td>18</td><td>8.7</td></tr>
+                        <tr><td>[75,85)</td><td>2</td><td>1.0</td></tr>
+                        <tr><td>[85,95)</td><td>6</td><td>2.9</td></tr>
+                        <tr><td>[95,98)</td><td>1</td><td>0.5</td></tr>
+                        <tr><td>[98,99)</td><td>0</td><td>0.0</td></tr>
+                        <tr><td>[99,100]</td><td>181</td><td>87.0</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="dash-mini-card" data-device="ac">
+                    <div class="dash-mini-title">空调内机</div>
+                    <table class="data-table dash-mini-table">
+                      <thead><tr><th>10分钟收数率分段</th><th>门店数量<span>总门店数 3367</span></th><th>占比%</th></tr></thead>
+                      <tbody>
+                        <tr><td>[0,75)</td><td>250</td><td>7.0</td></tr>
+                        <tr><td>[75,85)</td><td>199</td><td>5.6</td></tr>
+                        <tr><td>[85,95)</td><td>43</td><td>1.2</td></tr>
+                        <tr><td>[95,98)</td><td>22</td><td>0.6</td></tr>
+                        <tr><td>[98,99)</td><td>10</td><td>0.3</td></tr>
+                        <tr><td>[99,100]</td><td>3033</td><td>85.3</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="dash-mini-card" data-device="ac">
+                    <div class="dash-mini-title">空调外机</div>
+                    <table class="data-table dash-mini-table">
+                      <thead><tr><th>10分钟收数率分段</th><th>门店数量<span>总门店数 3367</span></th><th>占比%</th></tr></thead>
+                      <tbody>
+                        <tr><td>[0,75)</td><td>247</td><td>6.9</td></tr>
+                        <tr><td>[75,85)</td><td>197</td><td>5.5</td></tr>
+                        <tr><td>[85,95)</td><td>47</td><td>1.3</td></tr>
+                        <tr><td>[95,98)</td><td>25</td><td>0.7</td></tr>
+                        <tr><td>[98,99)</td><td>8</td><td>0.2</td></tr>
+                        <tr><td>[99,100]</td><td>3036</td><td>85.3</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ops-charts-grid dash-charts-grid">
+              <div class="chart-card dash-mod" data-dash-mod="trend-ipc-check">
+                <div class="chart-card-head">
+                  <h3 class="chart-card-title">工控机自检及修复趋势</h3>
+                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                </div>
+                <div class="chart-card-body"><canvas id="ops-chart-ipc-check" height="120"></canvas></div>
+              </div>
+              <div class="chart-card dash-mod" data-dash-mod="trend-device-check">
+                <div class="chart-card-head">
+                  <h3 class="chart-card-title">设备离线趋势</h3>
+                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                </div>
+                <div class="chart-card-body"><canvas id="ops-chart-device-check" height="120"></canvas></div>
+              </div>
+              <div class="chart-card dash-mod" data-dash-mod="trend-offline-type">
+                <div class="chart-card-head">
+                  <h3 class="chart-card-title">离线设备类型趋势</h3>
+                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                </div>
+                <div class="chart-card-body"><canvas id="ops-chart-offline-type" height="120"></canvas></div>
+              </div>
+              <div class="chart-card dash-mod" data-dash-mod="trend-ratio">
+                <div class="chart-card-head">
+                  <h3 class="chart-card-title">倍率异常趋势</h3>
+                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                </div>
+                <div class="chart-card-body"><canvas id="ops-chart-ratio" height="120"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 运维概览 · 新方案 -->
+          <div class="content-pane" data-page-id="ops-overview-plan">
+            <div class="page-header ops-page-header">
+              <div class="breadcrumb"></div>
+              <button type="button" class="btn btn-primary" id="plan-ops-view-toggle">拓扑图</button>
+            </div>
+
+            <div class="filter-card ops-scope-bar">
+              <div class="ops-scope-row">
+                <div class="ops-scope-filters">
+                  <div class="ops-scope-block">
+                    <label class="ops-scope-title" for="plan-ops-scope-select">数据范围</label>
+                    <select id="plan-ops-scope-select" class="form-control ops-filter-select" aria-label="数据范围">
+                      <option value="national" selected>全国</option>
+                      <option value="northeast">东北市场</option>
+                      <option value="southeast">东南市场</option>
+                      <option value="southwest">西南市场</option>
+                      <option value="northwest">西北市场</option>
+                    </select>
+                  </div>
+                  <div class="ops-scope-block">
+                    <label class="ops-scope-title" for="plan-ops-store-type-select">餐厅类型</label>
+                    <select id="plan-ops-store-type-select" class="form-control ops-filter-select" aria-label="餐厅类型">
+                      <option value="all">全部类型</option>
+                      <option value="direct" selected>直营</option>
+                      <option value="indirect">非直营</option>
+                    </select>
+                  </div>
+                  <div class="ops-scope-block ops-store-block" id="plan-ops-store-block">
+                    <label class="ops-scope-title" for="plan-ops-store-query">餐厅</label>
+                    <input id="plan-ops-store-query" class="form-control ops-store-query" type="search" placeholder="输入餐厅名称或编号" autocomplete="off" aria-label="餐厅名称或编号" />
+                  </div>
+                  <div class="ops-scope-block">
+                    <label class="ops-scope-title" for="plan-ops-device-type-select">设备类型</label>
+                    <select id="plan-ops-device-type-select" class="form-control ops-filter-select" aria-label="设备类型">
+                      <option value="all" selected>全部</option>
+                      <option value="meter">电表</option>
+                      <option value="water">水表</option>
+                      <option value="fridge">冰箱</option>
+                      <option value="cold">冷库</option>
+                      <option value="ac">空调</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="ops-scope-block ops-time-block">
+                  <span class="ops-scope-title">时间范围</span>
+                  <div class="ops-time-line">
+                    <div class="ops-scope-tabs" id="plan-ops-time-tabs" role="tablist" aria-label="时间范围">
+                      <button type="button" class="ops-scope-tab is-active" data-time="week" role="tab" aria-selected="true">本周</button>
+                      <button type="button" class="ops-scope-tab" data-time="month" role="tab" aria-selected="false">本月</button>
+                      <button type="button" class="ops-scope-tab" data-time="halfYear" role="tab" aria-selected="false">近半年</button>
+                      <button type="button" class="ops-scope-tab" data-time="year" role="tab" aria-selected="false">近一年</button>
+                      <button type="button" class="ops-scope-tab" data-time="custom" role="tab" aria-selected="false">自定义时段</button>
+                    </div>
+                    <div class="ops-custom-range is-hidden" id="plan-ops-custom-range">
+                      <input type="date" id="plan-ops-custom-start" class="form-control ops-date-input" value="2026-11-04" aria-label="开始日期">
+                      <span class="ops-custom-sep">至</span>
+                      <input type="date" id="plan-ops-custom-end" class="form-control ops-date-input" value="2026-11-10" aria-label="结束日期">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="plan-ops-topo" class="ops-topo" hidden></div>
+
+            <div class="ops-plan-modules">
+                <div class="ops-plan-mod">
+                  <div class="ops-plan-mod-head">
+                    <h3 class="ops-plan-mod-title">工控机分析</h3>
+                  </div>
+                  <div class="ops-plan-block ops-plan-block-realtime">
+                    <div class="ops-plan-block-head">
+                      <span class="ops-plan-block-title">实时数据</span>
+                      <span class="ops-plan-block-meta">当前</span>
+                    </div>
+                    <div class="ops-plan-kpis ops-plan-kpis-3">
+                      <div class="ops-kpi-card">
+                        <div class="ops-kpi-label">工控机数量</div>
+                        <div class="ops-kpi-value" id="plan-ops-kpi-ipc-count">3,842</div>
+                        <div class="ops-kpi-sub" id="plan-ops-kpi-ipc-count-sub"></div>
+                      </div>
+                      <div class="ops-kpi-card">
+                        <div class="ops-kpi-label">工控机接入率</div>
+                        <div class="ops-kpi-value" id="plan-ops-kpi-ipc-access">96.8<span class="ops-kpi-unit">%</span></div>
+                        <div class="ops-kpi-sub" id="plan-ops-kpi-ipc-access-sub">较昨日 <span class="ops-trend-up">+0.3%</span></div>
+                      </div>
+                      <div class="ops-kpi-card">
+                        <div class="ops-kpi-label">工控机在线率</div>
+                        <div class="ops-kpi-value" id="plan-ops-kpi-ipc-online">94.2<span class="ops-kpi-unit">%</span></div>
+                        <div class="ops-kpi-sub" id="plan-ops-kpi-ipc-online-sub">较昨日 <span class="ops-trend-down">-0.5%</span></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ops-plan-block ops-plan-block-trend">
+                    <div class="ops-plan-charts">
+                      <div class="chart-card ops-plan-chart">
+                        <div class="chart-card-head">
+                          <h3 class="chart-card-title">工控机趋势分析</h3>
+                          <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                        </div>
+                        <div class="chart-card-body"><canvas id="plan-chart-ipc-analysis" height="120"></canvas></div>
+                      </div>
+                      <div class="chart-card ops-plan-chart">
+                        <div class="chart-card-head">
+                          <h3 class="chart-card-title">工控机自检及修复趋势</h3>
+                          <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                        </div>
+                        <div class="chart-card-body"><canvas id="plan-ops-chart-ipc-check" height="120"></canvas></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="ops-plan-mod">
+                  <div class="ops-plan-mod-head">
+                    <h3 class="ops-plan-mod-title">IOT设备分析</h3>
+                  </div>
+                  <div class="ops-plan-block ops-plan-block-realtime">
+                    <div class="ops-plan-block-head">
+                      <span class="ops-plan-block-title">实时数据</span>
+                      <span class="ops-plan-block-meta">当前</span>
+                    </div>
+                    <div class="ops-plan-kpis ops-plan-kpis-3">
+                      <div class="ops-kpi-card">
+                        <div class="ops-kpi-label">设备数量</div>
+                        <div class="ops-kpi-value" id="plan-ops-kpi-device-count">128,560</div>
+                        <div class="ops-kpi-sub" id="plan-ops-kpi-device-count-sub"></div>
+                      </div>
+                      <div class="ops-kpi-card">
+                        <div class="ops-kpi-label">设备接入率</div>
+                        <div class="ops-kpi-value" id="plan-ops-kpi-device-access">91.5<span class="ops-kpi-unit">%</span></div>
+                        <div class="ops-kpi-sub" id="plan-ops-kpi-device-access-sub">较昨日 <span class="ops-trend-up">+0.2%</span></div>
+                      </div>
+                      <div class="ops-kpi-card">
+                        <div class="ops-kpi-label">设备在线率</div>
+                        <div class="ops-kpi-value" id="plan-ops-kpi-device-online">88.3<span class="ops-kpi-unit">%</span></div>
+                        <div class="ops-kpi-sub" id="plan-ops-kpi-device-online-sub">较昨日 <span class="ops-trend-up">+0.1%</span></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ops-plan-block ops-plan-block-trend">
+                    <div class="chart-card ops-plan-chart">
+                      <div class="chart-card-head">
+                        <h3 class="chart-card-title">设备趋势分析</h3>
+                        <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                      </div>
+                      <div class="chart-card-body"><canvas id="plan-chart-device-analysis" height="120"></canvas></div>
+                    </div>
+                    <div class="ops-plan-charts">
+                      <div class="chart-card ops-plan-chart dash-mod" data-dash-mod="trend-wireless">
+                        <div class="chart-card-head">
+                          <h3 class="chart-card-title">无线设备趋势</h3>
+                          <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                        </div>
+                        <div class="chart-card-body"><canvas id="plan-ops-chart-wireless" height="120"></canvas></div>
+                      </div>
+                      <div class="chart-card ops-plan-chart dash-mod" data-dash-mod="trend-wired">
+                        <div class="chart-card-head">
+                          <h3 class="chart-card-title">有线设备趋势</h3>
+                          <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                        </div>
+                        <div class="chart-card-body"><canvas id="plan-ops-chart-wired" height="120"></canvas></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              <div class="ops-plan-mod">
+                <div class="ops-plan-mod-head">
+                  <h3 class="ops-plan-mod-title">门店部署任务分析</h3>
+                </div>
+                <div class="ops-plan-block ops-plan-block-realtime">
+                  <div class="ops-plan-block-head">
+                    <span class="ops-plan-block-title">实时数据</span>
+                    <span class="ops-plan-block-meta">当前</span>
+                  </div>
+                  <div class="ops-plan-kpis ops-plan-kpis-5">
+                    <div class="ops-kpi-card">
+                      <div class="ops-kpi-label" id="plan-ops-kpi-store-pending-label">待部署门店</div>
+                      <div class="ops-kpi-value" id="plan-ops-kpi-store-pending">412</div>
+                      <div class="ops-kpi-sub" id="plan-ops-kpi-store-pending-sub"></div>
+                    </div>
+                    <div class="ops-kpi-card">
+                      <div class="ops-kpi-label" id="plan-ops-kpi-store-accepting-label">待验收门店</div>
+                      <div class="ops-kpi-value" id="plan-ops-kpi-store-accepting">856</div>
+                      <div class="ops-kpi-sub" id="plan-ops-kpi-store-accepting-sub"></div>
+                    </div>
+                    <div class="ops-kpi-card">
+                      <div class="ops-kpi-label" id="plan-ops-kpi-store-accepted-label">已验收门店</div>
+                      <div class="ops-kpi-value" id="plan-ops-kpi-store-accepted">5,946</div>
+                      <div class="ops-kpi-sub" id="plan-ops-kpi-store-accepted-sub"></div>
+                    </div>
+                    <div class="ops-kpi-card">
+                      <div class="ops-kpi-label" id="plan-ops-kpi-store-deferred-label">暂缓验收门店</div>
+                      <div class="ops-kpi-value" id="plan-ops-kpi-store-deferred">186</div>
+                      <div class="ops-kpi-sub" id="plan-ops-kpi-store-deferred-sub"></div>
+                    </div>
+                    <div class="ops-kpi-card">
+                      <div class="ops-kpi-label" id="plan-ops-kpi-store-rejected-label">验收不通过门店</div>
+                      <div class="ops-kpi-value" id="plan-ops-kpi-store-rejected">64</div>
+                      <div class="ops-kpi-sub" id="plan-ops-kpi-store-rejected-sub"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="ops-plan-block ops-plan-block-trend">
+                  <div class="ops-plan-charts">
+                    <div class="chart-card ops-plan-chart">
+                      <div class="chart-card-head">
+                        <h3 class="chart-card-title">门店部署趋势分析</h3>
+                        <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                      </div>
+                      <div class="chart-card-body"><canvas id="plan-chart-store-deploy-trend" height="120"></canvas></div>
+                    </div>
+                    <div class="chart-card ops-plan-chart">
+                      <div class="chart-card-head">
+                        <h3 class="chart-card-title">异常趋势</h3>
+                        <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                      </div>
+                      <div class="chart-card-body"><canvas id="plan-chart-deferred-accept-trend" height="120"></canvas></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="dash-mod table-card ops-engineering-card" data-dash-mod="category">
+              <div class="ops-section-title">设备健康度</div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>设备类型</th><th>设备总数</th><th>接入率</th><th>在线率</th><th>已完成验收率</th><th>已验收在线率</th><th>未验收在线率</th>
+                    </tr>
+                  </thead>
+                  <tbody id="plan-ops-health-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="ops-plan-stability-row">
+              <div class="dash-mod chart-card" data-dash-mod="stability-trend">
+                <div class="chart-card-head">
+                  <h3 class="chart-card-title">设备稳定度趋势</h3>
+                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                </div>
+                <div class="dash-band-bar">
+                  <span class="ops-scope-title">在线率区间</span>
+                  <div class="ops-scope-tabs" id="plan-ops-band-tabs" role="tablist" aria-label="在线率区间">
+                    <button type="button" class="ops-scope-tab" data-band="0-20" role="tab" aria-selected="false">0-20%</button>
+                    <button type="button" class="ops-scope-tab" data-band="20-50" role="tab" aria-selected="false">20-50%</button>
+                    <button type="button" class="ops-scope-tab" data-band="50-80" role="tab" aria-selected="false">50-80%</button>
+                    <button type="button" class="ops-scope-tab is-active" data-band="80-100" role="tab" aria-selected="true">80-100%</button>
+                  </div>
+                </div>
+                <div class="chart-card-body"><canvas id="plan-ops-chart-stability" height="120"></canvas></div>
+              </div>
+              <div class="chart-card dash-mod" data-dash-mod="trend-ratio">
+                <div class="chart-card-head">
+                  <h3 class="chart-card-title">倍率异常趋势</h3>
+                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                </div>
+                <div class="chart-card-body"><canvas id="plan-ops-chart-ratio" height="120"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 离线设备记录 -->
+          <div class="content-pane is-active" data-page-id="ops-offline-records">
+            <div class="page-header">
+              <div class="breadcrumb"></div>
+            </div>
+
+            <div class="filter-card">
+              <div class="filter-row">
+                <div class="filter-item">
+                  <label for="filter-offline-store">餐厅</label>
+                  <input id="filter-offline-store" type="text" placeholder="餐厅名称或餐厅编号" />
+                </div>
+                <div class="filter-item">
+                  <label for="filter-offline-market">所属市场</label>
+                  <select id="filter-offline-market">
+                    <option value="">请选择</option>
+                    <option value="东北市场">东北市场</option>
+                    <option value="东南市场">东南市场</option>
+                    <option value="西南市场">西南市场</option>
+                    <option value="西北市场">西北市场</option>
+                  </select>
+                </div>
+                <div class="filter-item">
+                  <label for="filter-offline-object">问题类型</label>
+                  <select id="filter-offline-object">
+                    <option value="">请选择</option>
+                    <option value="北向问题">北向问题</option>
+                    <option value="南向问题">南向问题</option>
+                  </select>
+                </div>
+                <div class="filter-item">
+                  <label for="filter-offline-cat">品类</label>
+                  <select id="filter-offline-cat">
+                    <option value="">全部</option>
+                    <option value="水表">水表</option>
+                    <option value="电表">电表</option>
+                    <option value="冰箱">冰箱</option>
+                    <option value="空调">空调</option>
+                    <option value="冷库">冷库</option>
+                    <option value="工控机">工控机</option>
+                    <option value="餐厅网络">餐厅网络</option>
+                  </select>
+                </div>
+                <div class="filter-item">
+                  <label for="filter-offline-status">当前状态</label>
+                  <select id="filter-offline-status">
+                    <option value="">请选择</option>
+                    <option value="online">在线</option>
+                    <option value="offline">离线</option>
+                  </select>
+                </div>
+                <div class="filter-item">
+                  <label for="filter-offline-start">离线开始</label>
+                  <input id="filter-offline-start" type="date" />
+                </div>
+                <div class="filter-actions">
+                  <button type="button" class="btn btn-primary" id="btn-search-offline">查询</button>
+                  <button type="button" class="btn" id="btn-reset-offline">重置</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-card">
+              <div class="table-toolbar">
+                <button type="button" class="btn btn-primary" id="btn-export-offline">导出</button>
+                <span class="table-toolbar-right">⚙ 表单设置</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>记录编号</th>
+                      <th>所属市场</th>
+                      <th>餐厅名称</th>
+                      <th>餐厅编号</th>
+                      <th>品类</th>
+                      <th>设备名称</th>
+                      <th>问题类型</th>
+                      <th>离线开始时间</th>
+                      <th>恢复时间</th>
+                      <th>持续时长</th>
+                      <th>当前状态</th>
+                    </tr>
+                  </thead>
+                  <tbody id="offline-records-body"></tbody>
+                </table>
+              </div>
+              <div class="pagination" id="offline-records-pagination"></div>
+            </div>
+          </div>
+
+          <!-- 直营餐厅自主下单 -->
+          <div class="content-pane" data-page-id="ops-direct-order">
+            <div class="page-header">
+              <div class="breadcrumb"></div>
+            </div>
+
+            <div class="filter-card">
+              <div class="filter-row">
+                <div class="filter-item">
+                  <label for="direct-filter-store">餐厅</label>
+                  <select id="direct-filter-store">
+                    <option value="">请输入餐厅编号/名称</option>
+                  </select>
+                </div>
+                <div class="filter-item">
+                  <label for="direct-filter-market">市场</label>
+                  <select id="direct-filter-market">
+                    <option value="">请选择市场</option>
+                    <option value="东南市场">东南市场</option>
+                    <option value="东北市场">东北市场</option>
+                    <option value="西南市场">西南市场</option>
+                    <option value="西北市场">西北市场</option>
+                  </select>
+                </div>
+                <div class="filter-item">
+                  <label for="direct-filter-provider">服务商</label>
+                  <select id="direct-filter-provider">
+                    <option value="">请选择服务商</option>
+                  </select>
+                </div>
+                <div class="filter-item">
+                  <label for="direct-filter-status">任务状态</label>
+                  <select id="direct-filter-status">
+                    <option value="">请选择订单状态</option>
+                    <option value="待验收">待验收</option>
+                    <option value="已验收">已验收</option>
+                    <option value="已退回">已退回</option>
+                  </select>
+                </div>
+                <div class="filter-item span-2">
+                  <label>创建时间</label>
+                  <div class="direct-date-range">
+                    <input id="direct-filter-start" type="date" aria-label="开始日期" />
+                    <span class="direct-date-sep">-</span>
+                    <input id="direct-filter-end" type="date" aria-label="结束日期" />
+                  </div>
+                </div>
+                <div class="filter-actions is-start">
+                  <button type="button" class="btn btn-primary" id="btn-direct-search">查询</button>
+                  <button type="button" class="btn" id="btn-direct-reset">重置</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-card">
+              <div class="table-toolbar">
+                <div class="direct-toolbar">
+                  <button type="button" class="btn btn-primary" id="btn-direct-add">新增</button>
+                  <button type="button" class="btn btn-primary" id="btn-direct-import">批量导入</button>
+                  <button type="button" class="btn" id="btn-direct-import-log">批量导入记录</button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>任务单号</th>
+                      <th>餐厅号</th>
+                      <th>餐厅名</th>
+                      <th>任务状态</th>
+                      <th>服务商名称</th>
+                      <th>创建人</th>
+                      <th>创建时间</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="direct-order-body"></tbody>
+                </table>
+              </div>
+              <div class="pagination" id="direct-order-pagination"></div>
+            </div>
+
+            <div class="side-overlay" id="direct-import-overlay">
+              <div class="side-drawer" role="dialog" aria-labelledby="direct-import-title">
+                <div class="side-drawer-header">
+                  <span id="direct-import-title">直营餐厅特殊任务单批量导入</span>
+                  <button type="button" class="side-drawer-close" id="direct-import-close" aria-label="关闭">×</button>
+                </div>
+                <div class="side-drawer-body">
+                  <div class="direct-import-grid">
+                    <div class="form-field">
+                      <label>下载模板</label>
+                      <button type="button" class="btn" id="btn-direct-template">模板下载</button>
+                    </div>
+                    <div class="form-field">
+                      <label><span class="req">*</span>导入</label>
+                      <button type="button" class="btn" id="btn-direct-upload">上传文件</button>
+                      <input id="direct-import-file" type="file" accept=".xls,.xlsx,.csv" hidden />
+                      <div class="direct-import-hint" id="direct-import-hint">当前仅支持.xls .xlsx格式文件</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="side-drawer-footer">
+                  <button type="button" class="btn btn-primary" id="btn-direct-import-ok">确定</button>
+                  <button type="button" class="btn" id="btn-direct-import-cancel">取消</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="side-overlay" id="direct-log-overlay">
+              <div class="side-drawer" role="dialog" aria-labelledby="direct-log-title">
+                <div class="side-drawer-header">
+                  <span id="direct-log-title">批量导入记录</span>
+                  <button type="button" class="side-drawer-close" id="direct-log-close" aria-label="关闭">×</button>
+                </div>
+                <div class="side-drawer-body">
+                  <div class="direct-log-filter">
+                    <div class="form-field">
+                      <label>操作时间</label>
+                      <div class="direct-date-range">
+                        <input id="direct-log-start" type="date" aria-label="开始日期" />
+                        <span class="direct-date-sep">-</span>
+                        <input id="direct-log-end" type="date" aria-label="结束日期" />
+                      </div>
+                    </div>
+                    <div class="direct-log-actions">
+                      <button type="button" class="btn btn-primary" id="btn-direct-log-search">查询</button>
+                      <button type="button" class="btn" id="btn-direct-log-reset">重置</button>
+                    </div>
+                  </div>
+                  <div id="direct-log-list"></div>
+                </div>
+                <div class="pagination" id="direct-log-pagination"></div>
+              </div>
+            </div>
+
+            <div class="modal-overlay" id="direct-delete-overlay">
+              <div class="modal direct-delete-modal" role="dialog" aria-labelledby="direct-delete-title">
+                <div class="modal-header direct-delete-header">
+                  <span id="direct-delete-title">删除提醒</span>
+                  <button type="button" class="side-drawer-close" id="direct-delete-close" aria-label="关闭">×</button>
+                </div>
+                <div class="modal-body">任务删除后将立即失效，尚未执行的任务不可继续执行；任务删除后无法查看任务完成情况，且无法恢复记录，确认是否删除？</div>
+                <div class="modal-footer direct-delete-footer">
+                  <button type="button" class="btn btn-primary" id="btn-direct-delete-ok">确认</button>
+                  <button type="button" class="btn" id="btn-direct-delete-cancel">取消</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 直营餐厅自主下单 · 新增任务单 -->
+          <div class="content-pane" data-page-id="ops-direct-order-form">
+            <div class="page-header">
+              <div class="breadcrumb"></div>
+            </div>
+            <div class="form-card direct-form-card">
+              <div class="direct-section-title">基本信息</div>
+              <div class="form-card-body">
+                <div class="form-field direct-form-field">
+                  <label for="direct-form-provider"><span class="req">*</span>服务商</label>
+                  <select id="direct-form-provider" class="form-control">
+                    <option value="">请选择服务商</option>
+                  </select>
+                  <div class="direct-field-error" id="direct-provider-error"></div>
+                </div>
+                <div class="form-field direct-form-field">
+                  <label for="direct-form-market"><span class="req">*</span>市场</label>
+                  <select id="direct-form-market" class="form-control">
+                    <option value="">请选择市场</option>
+                    <option value="东北市场">东北市场</option>
+                    <option value="东南市场">东南市场</option>
+                    <option value="西南市场">西南市场</option>
+                    <option value="西北市场">西北市场</option>
+                  </select>
+                  <div class="direct-field-error" id="direct-market-error"></div>
+                </div>
+                <div class="form-field direct-form-field">
+                  <label><span class="req">*</span>餐厅</label>
+                  <div class="store-picker" id="direct-store-picker">
+                    <div class="store-picker-tags" id="direct-store-tags"></div>
+                    <span class="store-picker-chevron" aria-hidden="true"></span>
+                    <div class="store-picker-menu" id="direct-store-menu"></div>
+                  </div>
+                  <div class="direct-field-error" id="direct-store-error"></div>
+                </div>
+                <div class="direct-form-actions">
+                  <button type="button" class="btn btn-primary" id="btn-direct-form-ok">确定</button>
+                  <button type="button" class="btn" id="btn-direct-form-cancel">取消</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 运维项管理 -->
+          <div class="content-pane" data-page-id="ops-item-manage">
+            <div class="page-header">
+              <div class="breadcrumb"></div>
+            </div>
+
+            <div class="filter-card">
+              <div class="filter-row">
+                <div class="filter-item">
+                  <label for="filter-ops-item-name">运维项名称</label>
+                  <input id="filter-ops-item-name" type="text" placeholder="请输入运维项名称" />
+                </div>
+                <div class="filter-item">
+                  <label for="filter-ops-device-cat">设备品类</label>
+                  <select id="filter-ops-device-cat">
+                    <option value="">请选择</option>
+                    <option value="工控机">工控机</option>
+                    <option value="空调">空调</option>
+                    <option value="冰箱">冰箱</option>
+                    <option value="冷库">冷库</option>
+                    <option value="水表">水表</option>
+                    <option value="电表">电表</option>
+                  </select>
+                </div>
+                <div class="filter-item">
+                  <label for="filter-ops-type">运维分类</label>
+                  <select id="filter-ops-type">
+                    <option value="">请选择</option>
+                    <option value="离线">离线</option>
+                  </select>
+                </div>
+                <div class="filter-item">
+                  <label for="filter-ops-item-status">状态</label>
+                  <select id="filter-ops-item-status">
+                    <option value="">请选择</option>
+                    <option value="enabled">启用中</option>
+                    <option value="disabled">已禁用</option>
+                  </select>
+                </div>
+                <div class="filter-actions">
+                  <button type="button" class="btn btn-primary" id="btn-search-ops-items">查询</button>
+                  <button type="button" class="btn" id="btn-reset-ops-items">重置</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-card">
+              <div class="table-toolbar">
+                <button type="button" class="btn btn-primary" id="btn-add-ops-item">新增运维项</button>
+                <span class="table-toolbar-right">⚙ 表单设置</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>运维项编号</th>
+                      <th>运维项名称</th>
+                      <th>设备品类</th>
+                      <th>运维分类</th>
+                      <th>触发规则</th>
+                      <th>是否自检</th>
+                      <th>重复预警</th>
+                      <th>重复间隔</th>
+                      <th>状态</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ops-items-table-body"></tbody>
+                </table>
+              </div>
+              <div class="pagination">
+                <div class="pagination-info" id="ops-items-pagination-info">共 0 条</div>
+                <div class="pagination-nav">
+                  <button type="button" class="page-btn" disabled>&lt;</button>
+                  <button type="button" class="page-btn active">1</button>
+                  <button type="button" class="page-btn" disabled>&gt;</button>
+                </div>
+                <div class="pagination-extra">
+                  <span>每页</span>
+                  <select aria-label="每页条数"><option selected>20</option></select>
+                  <span>条</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 运维工单 -->
+          <div class="content-pane" data-page-id="ops-work-order">
+            <div class="page-header">
+              <div class="breadcrumb"></div>
+            </div>
+
+            <div class="filter-card">
+              <div class="filter-row">
+                <div class="filter-item">
+                  <label for="filter-wo-keyword">工单编号/关键词</label>
+                  <input id="filter-wo-keyword" type="text" placeholder="预警编号、工单编号、设备、异常" />
+                </div>
+                <div class="filter-item">
+                  <label for="filter-wo-store">餐厅</label>
+                  <input id="filter-wo-store" type="text" placeholder="请输入餐厅名称" />
+                </div>
+                <div class="filter-item">
+                  <label for="filter-wo-device-cat">设备品类</label>
+                  <select id="filter-wo-device-cat">
+                    <option value="">请选择</option>
+                    <option value="工控机">工控机</option>
+                    <option value="空调">空调</option>
+                    <option value="冰箱">冰箱</option>
+                    <option value="冷库">冷库</option>
+                    <option value="水表">水表</option>
+                    <option value="电表">电表</option>
+                  </select>
+                </div>
+                <div class="filter-item">
+                  <label for="filter-wo-status">工单状态</label>
+                  <select id="filter-wo-status">
+                    <option value="">请选择</option>
+                    <option value="pending">待处理</option>
+                    <option value="processing">处理中</option>
+                    <option value="done">已完成</option>
+                    <option value="closed">已关闭</option>
+                  </select>
+                </div>
+                <div class="filter-item">
+                  <label for="filter-wo-dept">处理部门</label>
+                  <select id="filter-wo-dept">
+                    <option value="">请选择</option>
+                    <option value="IoT项目组">IoT项目组</option>
+                    <option value="市场设施部">市场设施部</option>
+                    <option value="IoT服务商">IoT服务商</option>
+                    <option value="餐厅管理组">餐厅管理组</option>
+                  </select>
+                </div>
+                <div class="filter-actions">
+                  <button type="button" class="btn btn-primary" id="btn-search-work-orders">查询</button>
+                  <button type="button" class="btn" id="btn-reset-work-orders">重置</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-card">
+              <div class="table-toolbar">
+                <span class="table-toolbar-left-text">运维工单列表</span>
+                <span class="table-toolbar-right">⚙ 表单设置</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table data-table-work-order">
+                  <thead>
+                    <tr>
+                      <th>预警编号</th>
+                      <th>工单编号</th>
+                      <th>设备名称</th>
+                      <th>设备编码</th>
+                      <th>异常信息</th>
+                      <th>所属市场</th>
+                      <th>餐厅名称</th>
+                      <th>异常开始时间</th>
+                      <th>异常恢复时间</th>
+                      <th>持续时长</th>
+                      <th>申请人</th>
+                      <th>申请时间</th>
+                      <th>工单状态</th>
+                      <th>处理部门</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="work-orders-table-body"></tbody>
+                </table>
+              </div>
+              <div class="pagination">
+                <div class="pagination-info" id="work-orders-pagination-info">共 0 条</div>
+                <div class="pagination-nav">
+                  <button type="button" class="page-btn" disabled>&lt;</button>
+                  <button type="button" class="page-btn active">1</button>
+                  <button type="button" class="page-btn" disabled>&gt;</button>
+                </div>
+                <div class="pagination-extra">
+                  <span>每页</span>
+                  <select aria-label="每页条数"><option selected>20</option></select>
+                  <span>条</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 运维工单 · 详情/流程 -->
+          <div class="content-pane wo-detail-page" data-page-id="ops-work-order-detail">
+            <div class="page-header wo-detail-header-row">
+              <div class="breadcrumb"></div>
+              <button type="button" class="btn" id="btn-wo-detail-back">返回列表</button>
+            </div>
+
+            <div class="form-card wo-detail-summary">
+              <div class="form-card-body wo-detail-summary-body" id="wo-detail-summary"></div>
+            </div>
+
+            <div class="form-card wo-process-card">
+              <div class="wo-process-steps" id="wo-process-steps" role="tablist" aria-label="工单处理流程"></div>
+              <div class="wo-process-panel" id="wo-process-panel"></div>
+            </div>
+          </div>
+
+          <!-- 运维项 · 新建/编辑 -->
+          <div class="content-pane form-page" data-page-id="ops-item-form">
+            <div class="page-header">
+              <div class="breadcrumb"></div>
+            </div>
+            <div class="form-card">
+              <div class="form-card-title" id="ops-item-form-title">新建运维项</div>
+              <div class="form-card-body">
+                <form id="ops-item-form" class="ops-item-form-grid" autocomplete="off">
+                  <input type="hidden" id="ops-item-edit-id" value="" />
+                  <div class="form-field span-2">
+                    <label for="ops-item-name"><span class="req">*</span>运维项名称</label>
+                    <input id="ops-item-name" class="form-control" type="text" placeholder="请输入运维项名称" />
+                  </div>
+                  <div class="form-field">
+                    <label for="ops-item-device-cat"><span class="req">*</span>设备品类</label>
+                    <select id="ops-item-device-cat" class="form-control">
+                      <option value="">请选择</option>
+                      <option value="工控机">工控机</option>
+                      <option value="空调">空调</option>
+                      <option value="冰箱">冰箱</option>
+                      <option value="冷库">冷库</option>
+                      <option value="水表">水表</option>
+                      <option value="电表">电表</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="ops-item-ops-type"><span class="req">*</span>运维分类</label>
+                    <select id="ops-item-ops-type" class="form-control">
+                      <option value="离线" selected>离线</option>
+                    </select>
+                  </div>
+                  <div class="form-field span-2">
+                    <label for="ops-item-trigger-min"><span class="req">*</span>触发规则</label>
+                    <div class="inline-field-group">
+                      <input id="ops-item-trigger-min" class="form-control" type="number" min="1" value="30" placeholder="分钟" />
+                      <span class="inline-field-text">分钟数据未上报</span>
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label for="ops-item-self-check"><span class="req">*</span>是否自检</label>
+                    <select id="ops-item-self-check" class="form-control">
+                      <option value="yes">是</option>
+                      <option value="no" selected>否</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="ops-item-repeat"><span class="req">*</span>重复预警</label>
+                    <select id="ops-item-repeat" class="form-control">
+                      <option value="no" selected>否</option>
+                      <option value="yes">是</option>
+                    </select>
+                  </div>
+                  <div class="form-field span-2 is-hidden" id="ops-item-repeat-wrap">
+                    <label for="ops-item-repeat-min"><span class="req">*</span>重复预警时间</label>
+                    <div class="inline-field-group">
+                      <input id="ops-item-repeat-min" class="form-control" type="number" min="1" value="60" placeholder="分钟" />
+                      <span class="inline-field-text">分钟内不重复推送</span>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- 异常记录 -->
+          <div class="content-pane" data-page-id="anomaly-records">
+            <div class="page-header">
+              <div class="breadcrumb"><span>门店中心</span><span class="sep">/</span><span>设备数据监测</span><span class="sep">/</span><span>异常记录</span></div>
+            </div>
+            <div class="placeholder-page">
+              <h2>异常记录</h2>
+              <p>展示设备监测异常历史（原型占位）。</p>
+            </div>
+          </div>
+
+          <!-- 报警规则配置 · 列表 -->
+          <div class="content-pane" data-page-id="alarm-rules">
+            <div class="page-header">
+              <div class="breadcrumb"></div>
+            </div>
+
+            <div class="filter-card">
+              <div class="filter-row">
+                <div class="filter-item">
+                  <label for="filter-rule-name">规则名称</label>
+                  <input id="filter-rule-name" type="text" placeholder="请输入规则名称" />
+                </div>
+                <div class="filter-item">
+                  <label for="filter-category">适用设备品类</label>
+                  <select id="filter-category">
+                    <option value="">请选择</option>
+                    <option value="冷库">冷库</option>
+                    <option value="冰箱">冰箱</option>
+                    <option value="空调">空调</option>
+                    <option value="水表">水表</option>
+                    <option value="电表">电表</option>
+                  </select>
+                </div>
+                <div class="filter-item">
+                  <label for="filter-scene">所属场景</label>
+                  <select id="filter-scene">
+                    <option value="">请选择</option>
+                    <option value="无数据">无数据</option>
+                    <option value="温度异常">温度异常</option>
+                    <option value="电量不足">电量不足</option>
+                  </select>
+                </div>
+                <div class="filter-item">
+                  <label for="filter-status">状态</label>
+                  <select id="filter-status">
+                    <option value="">请选择</option>
+                    <option value="enabled">启用中</option>
+                    <option value="disabled">已禁用</option>
+                  </select>
+                </div>
+                <div class="filter-actions">
+                  <button type="button" class="btn btn-primary" id="btn-search-rules">查询</button>
+                  <button type="button" class="btn" id="btn-reset-rules">重置</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-card">
+              <div class="table-toolbar">
+                <button type="button" class="btn btn-primary" id="btn-add-rule">新增规则</button>
+                <span class="table-toolbar-right">⚙ 表单设置</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>规则编号</th>
+                      <th>规则名称</th>
+                      <th>适用设备品类</th>
+                      <th>报警场景</th>
+                      <th>所属应用</th>
+                      <th>状态</th>
+                      <th>更新人</th>
+                      <th>更新时间</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rules-table-body"></tbody>
+                </table>
+              </div>
+              <div class="pagination">
+                <div class="pagination-info">共 9 条，当前显示 1–9 条</div>
+                <div class="pagination-nav">
+                  <button type="button" class="page-btn" disabled>&lt;</button>
+                  <button type="button" class="page-btn active">1</button>
+                  <button type="button" class="page-btn" disabled>&gt;</button>
+                </div>
+                <div class="pagination-extra">
+                  <span>每页</span>
+                  <select aria-label="每页条数">
+                    <option selected>20</option>
+                    <option>50</option>
+                    <option>100</option>
+                  </select>
+                  <span>条</span>
+                  <span>跳至</span>
+                  <input type="number" value="1" min="1" aria-label="页码" />
+                  <span>页</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 新建 / 编辑规则 -->
+          <div class="content-pane form-page" data-page-id="alarm-rule-form">
+            <div class="page-header">
+              <div class="breadcrumb"></div>
+            </div>
+
+            <div class="form-card">
+              <div class="form-card-title">基本信息</div>
+              <div class="form-card-body">
+                <div class="form-grid form-grid-4">
+                  <div class="form-field">
+                    <label><span class="req">*</span>规则名称</label>
+                    <input id="form-rule-name" type="text" class="form-control" value="冷库顶库温度过高" />
+                  </div>
+                  <div class="form-field">
+                    <label><span class="req">*</span>适用设备品类</label>
+                    <div class="tag-select" tabindex="0">
+                      <span class="tag">冷库 <span class="tag-remove" title="移除">×</span></span>
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label><span class="req">*</span>所属设备规格参数</label>
+                    <select class="form-control">
+                      <option selected>冷冻</option>
+                      <option>冷藏</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label><span class="req">*</span>所属场景</label>
+                    <select class="form-control">
+                      <option value="无数据">无数据</option>
+                      <option value="温度异常" selected>温度异常</option>
+                      <option value="电量不足">电量不足</option>
+                    </select>
+                  </div>
+                  <div class="form-field span-4">
+                    <label><span class="req">*</span>所属应用</label>
+                    <select class="form-control">
+                      <option selected>数字化食品安全</option>
+                      <option>IoT 运维</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <div class="form-card-title form-card-title-row">
+                <span>规则配置</span>
+                <span class="logic-hint" id="form-logic-hint"><strong>逻辑1：</strong>食品中心温度大于 8℃，并持续 60 分钟以上时，触发中等告警</span>
+              </div>
+              <div class="form-card-body rule-config-panel">
+                <div class="rule-config-left">
+                  <div class="field-block">
+                    <label><span class="req">*</span>监控条件</label>
+                    <div class="monitor-inline monitor-cond-row">
+                      <select class="form-control" aria-label="监控属性">
+                        <option value="" selected disabled>请选择属性</option>
+                        <option>连续监控</option>
+                        <option>单次采样</option>
+                      </select>
+                      <select class="form-control" aria-label="比较方式">
+                        <option value="" selected disabled>请选择</option>
+                        <option>值筛选</option>
+                        <option>范围筛选</option>
+                      </select>
+                      <input type="text" class="form-control" placeholder="请输入数值" />
+                    </div>
+                    <span class="link-add" role="button" tabindex="0">+ 新增监控条件</span>
+                  </div>
+
+                  <div class="field-block">
+                    <label><span class="req">*</span>监控异常规则</label>
+                    <div class="monitor-inline">
+                      <select class="form-control op-select" id="form-threshold-op" aria-label="运算符">
+                        <option selected>大于</option>
+                        <option>小于</option>
+                        <option>等于</option>
+                      </select>
+                      <input type="number" class="form-control num-input" id="form-threshold-value" value="8" aria-label="阈值" />
+                      <span class="unit-text">℃</span>
+                    </div>
+                    <span class="link-add" role="button" tabindex="0">+ 新增判定规则</span>
+                  </div>
+
+                  <div class="rule-meta-row">
+                    <div class="form-field">
+                      <label><span class="req">*</span>持续时长</label>
+                      <select class="form-control" id="form-duration">
+                        <option selected>60分钟</option>
+                        <option>30分钟</option>
+                        <option>120分钟</option>
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label><span class="req">*</span>报警等级</label>
+                      <div class="alarm-level-wrap">
+                        <span class="alarm-level-dot" aria-hidden="true"></span>
+                        <select class="form-control" id="form-alarm-level">
+                          <option selected>中等</option>
+                          <option>高</option>
+                          <option>低</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-actions-inline">
+                    <button type="button" class="btn btn-primary">新增监控指标</button>
+                  </div>
+                </div>
+
+                <div class="rule-config-right">
+                  <div class="form-field">
+                    <label><span class="req">*</span>监控指标</label>
+                    <select class="form-control" id="form-metric">
+                      <option selected>冷冻食品中心温度</option>
+                      <option>预测食品中心温度</option>
+                      <option>库内环境温度</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <div class="form-card-title">推送规则</div>
+              <div class="form-card-body">
+                <div class="form-grid push-rules-row">
+                  <div class="form-field">
+                    <label><span class="req">*</span>推送类型</label>
+                    <select class="form-control">
+                      <option selected>等待下游通知</option>
+                      <option>立即推送</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label><span class="req">*</span>推送方式</label>
+                    <div class="field-static-text">下个营业日通知：指定时长后现推送继续监控</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <div class="form-card-title">报警通知</div>
+              <div class="form-card-body">
+                <div class="form-grid notify-rules-row">
+                  <div class="form-field">
+                    <label><span class="req">*</span>通知对象类型</label>
+                    <select class="form-control">
+                      <option selected>按角色</option>
+                      <option>按人员</option>
+                      <option>按组织</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label><span class="req">*</span>通知对象</label>
+                    <div class="tag-select" tabindex="0">
+                      <span class="tag">IoT项目开发团队 <span class="tag-remove" title="移除">×</span></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-footer" id="form-footer" style="display: none;">
+    <button type="button" class="btn btn-primary btn-lg" id="btn-form-submit">提交</button>
+    <button type="button" class="btn btn-lg" id="btn-form-cancel">取消</button>
+  </div>
+
+  <div class="form-footer" id="ops-item-form-footer" style="display: none;">
+    <button type="button" class="btn btn-primary btn-lg" id="ops-item-form-submit">提交</button>
+    <button type="button" class="btn btn-lg" id="ops-item-form-cancel">取消</button>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <div class="modal-overlay" id="detail-modal">
+    <div class="modal" role="dialog" aria-labelledby="detail-modal-title">
+      <div class="modal-header" id="detail-modal-title">规则详情</div>
+      <div class="modal-body" id="detail-modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="detail-modal-close">关闭</button>
+        <button type="button" class="btn btn-primary" id="detail-modal-ok">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/chart.umd.min.js"></script>
+  <script src="assets/js/ops-overview.js"></script>
+  <script src="assets/js/ops-overview-plan.js"></script>
+  <script src="assets/js/ops-offline-records.js"></script>
+  <script src="assets/js/ops-direct-order.js"></script>
+  <script src="assets/js/ops-item-manage.js"></script>
+  <script src="assets/js/ops-work-order.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

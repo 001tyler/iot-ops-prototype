@@ -84,7 +84,7 @@
   }
 
   function problemType(record) {
-    return record.category === "工控机" || record.category === "餐厅网络" ? "北向问题" : "南向问题";
+    return record.category === "工控机" || record.category === "餐厅网络" ? "北向" : "南向";
   }
 
   function statusOf(record) {
@@ -201,7 +201,7 @@
       if (window.appShowToast) window.appShowToast("当前筛选没有可导出的记录");
       return;
     }
-    var headers = ["记录编号", "所属市场", "餐厅名称", "餐厅编号", "品类", "设备名称", "问题类型", "离线开始时间", "恢复时间", "持续时长", "当前状态"];
+    var headers = ["记录编号", "所属市场", "餐厅名称", "餐厅编号", "品类", "设备名称", "问题定位", "离线开始时间", "恢复时间", "持续时长", "当前状态"];
     var lines = [headers.join(",")];
     list.forEach(function (record) {
       lines.push(

@@ -73,16 +73,44 @@
     },
   };
 
-  var COLORS = {
-    yellow: "#ffb900",
-    yellowFill: "rgba(255, 185, 0, 0.12)",
-    blue: "#1890ff",
-    blueFill: "rgba(24, 144, 255, 0.12)",
-    green: "#52c41a",
-    greenFill: "rgba(82, 196, 26, 0.15)",
-    orange: "#fa8c16",
-    gray: "#d9d9d9",
+  var PALETTE = {
+    blue: { line: "#2993E5", top: "rgba(105, 180, 240, 0.80)", bottom: "rgba(41, 147, 229, 0.60)" },
+    sky: { line: "#52D2EC", top: "rgba(130, 220, 240, 0.80)", bottom: "rgba(82, 210, 236, 0.58)" },
+    teal: { line: "#0CCAB9", top: "rgba(90, 220, 208, 0.80)", bottom: "rgba(12, 202, 185, 0.58)" },
+    green: { line: "#0CCAB9", top: "rgba(90, 220, 208, 0.80)", bottom: "rgba(12, 202, 185, 0.58)" },
+    orange: { line: "#FFA634", top: "rgba(255, 196, 120, 0.82)", bottom: "rgba(255, 166, 52, 0.60)" },
+    coral: { line: "#F7656B", top: "rgba(250, 150, 154, 0.82)", bottom: "rgba(247, 101, 107, 0.60)" },
+    purple: { line: "#7B79F1", top: "rgba(168, 166, 246, 0.80)", bottom: "rgba(123, 121, 241, 0.58)" },
+    gray: { line: "#9A9A9A", top: "rgba(213, 213, 213, 0.78)", bottom: "rgba(154, 154, 154, 0.56)" },
   };
+
+  var COLORS = {
+    yellow: PALETTE.orange.line,
+    yellowFill: "rgba(255, 166, 52, 0.12)",
+    blue: PALETTE.blue.line,
+    blueFill: "rgba(41, 147, 229, 0.12)",
+    green: PALETTE.teal.line,
+    greenFill: "rgba(12, 202, 185, 0.16)",
+    greenArea: PALETTE.teal.bottom,
+    orange: PALETTE.orange.line,
+    gray: PALETTE.gray.line,
+    slate: PALETTE.teal.line,
+    slateFill: PALETTE.teal.bottom,
+    magenta: PALETTE.coral.line,
+    indigo: PALETTE.purple.line,
+  };
+
+  function gradientFill(tone) {
+    return function (ctx) {
+      var chart = ctx.chart;
+      var area = chart.chartArea;
+      if (!area) return tone.top;
+      var gradient = chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+      gradient.addColorStop(0, tone.top);
+      gradient.addColorStop(1, tone.bottom);
+      return gradient;
+    };
+  }
 
   var MARKET_META = {
     northeast: { label: "东北市场", factor: 0.22, ipcBase: 845, deviceBase: 28280 },
@@ -855,7 +883,7 @@
     var canvas = $(id);
     if (!canvas || typeof Chart === "undefined") return;
     destroyChart(id);
-    var colors = [COLORS.blue, COLORS.yellow, COLORS.green, COLORS.orange];
+    var colors = [PALETTE.blue.line, PALETTE.orange.line, PALETTE.teal.line, PALETTE.coral.line];
     chartInstances[id] = new Chart(canvas, {
       type: "pie",
       data: {
@@ -911,7 +939,7 @@
           {
             label: "告警数量",
             data: values,
-            backgroundColor: [COLORS.orange, COLORS.yellow, COLORS.gray],
+            backgroundColor: [PALETTE.coral.line, PALETTE.orange.line, PALETTE.teal.line],
             borderRadius: 4,
             barThickness: 48,
           },
@@ -955,20 +983,15 @@
     return { online: online, offline: offline, unaccess: unaccess };
   }
 
-  function createAnalysisChart(id, countSeries, accessSeries, onlineSeries, countLabel, countColor, xLabels) {
-    var canvas = $(id);
-    if (!canvas || typeof Chart === "undefined") return;
-    destroyChart(id);
-    var share = buildStatusShare(accessSeries, onlineSeries);
-    var opts = baseOptions("%");
+  function stackedAreaOptions(countSeries, countLabel, yMax, ySuffix) {
+    var opts = baseOptions(ySuffix || "%");
     opts.scales.x.stacked = true;
     opts.scales.y.stacked = true;
     opts.scales.y.beginAtZero = true;
     opts.scales.y.min = 0;
-    opts.scales.y.max = 100;
-    opts.scales.y.ticks.stepSize = 20;
+    opts.scales.y.max = yMax;
     opts.scales.y.ticks.callback = function (value) {
-      return value + "%";
+      return value + (ySuffix || "%");
     };
     opts.plugins.legend.position = "bottom";
     opts.plugins.legend.align = "center";
@@ -989,31 +1012,114 @@
         return countLabel + " " + formatNum(total) + "台";
       },
     };
-    function areaSet(label, data, color, fill) {
-      return {
-        label: label,
-        data: data,
-        borderColor: color,
-        backgroundColor: fill,
-        fill: true,
-        tension: 0,
-        pointRadius: 4,
-        pointHoverRadius: 5,
-        pointBackgroundColor: "#fff",
-        pointBorderColor: color,
-        pointBorderWidth: 2,
-        borderWidth: 2,
-        stack: "status",
-      };
+    return opts;
+  }
+
+  function areaSet(label, data, color, fill, fillTarget) {
+    return {
+      label: label,
+      data: data,
+      borderColor: color,
+      backgroundColor: fill,
+      fill: fillTarget == null ? "origin" : fillTarget,
+      tension: 0,
+      pointRadius: 4,
+      pointHoverRadius: 5,
+      pointBackgroundColor: "#fff",
+      pointBorderColor: color,
+      pointBorderWidth: 2,
+      borderWidth: 2,
+      stack: "status",
+    };
+  }
+
+  function stackedCountOptions(yMax) {
+    var opts = baseOptions("台");
+    opts.scales.x.stacked = true;
+    opts.scales.y.stacked = true;
+    opts.scales.y.beginAtZero = true;
+    opts.scales.y.min = 0;
+    opts.scales.y.max = yMax;
+    var step = integerCountStep(yMax);
+    opts.scales.y.ticks.stepSize = step;
+    opts.scales.y.ticks.precision = 0;
+    opts.scales.y.ticks.callback = function (value) {
+      return String(Math.round(value));
+    };
+    opts.plugins.legend.position = "bottom";
+    opts.plugins.legend.align = "center";
+    opts.plugins.legend.labels.usePointStyle = true;
+    opts.plugins.legend.labels.pointStyle = "circle";
+    opts.plugins.legend.labels.boxWidth = 8;
+    opts.plugins.legend.labels.boxHeight = 8;
+    opts.plugins.tooltip.callbacks = {
+      label: function (ctx) {
+        var count = Number(ctx.raw) || 0;
+        var datasets = ctx.chart.data.datasets || [];
+        var total = 0;
+        for (var i = 0; i < datasets.length; i++) {
+          total += Number(datasets[i].data[ctx.dataIndex]) || 0;
+        }
+        var pct = total ? (count / total) * 100 : 0;
+        return ctx.dataset.label + ": " + formatNum(count) + "台（" + pct.toFixed(1) + "%）";
+      },
+      footer: function (items) {
+        if (!items.length) return "";
+        var total = items.reduce(function (sum, item) {
+          return sum + (Number(item.raw) || 0);
+        }, 0);
+        return "合计 " + formatNum(total) + "台";
+      },
+    };
+    return opts;
+  }
+
+  function createIpcCheckStackChart(id, uncheckedSeries, repairSeries, failSeries, xLabels) {
+    var canvas = $(id);
+    if (!canvas || typeof Chart === "undefined") return;
+    destroyChart(id);
+    var stackedMax = 0;
+    for (var i = 0; i < uncheckedSeries.length; i++) {
+      stackedMax = Math.max(
+        stackedMax,
+        (Number(uncheckedSeries[i]) || 0) + (Number(repairSeries[i]) || 0) + (Number(failSeries[i]) || 0)
+      );
     }
+    var step = integerCountStep(Math.max(1, Math.ceil(stackedMax * 1.08)));
+    var yMax = Math.max(step, Math.ceil((stackedMax * 1.08) / step) * step);
     chartInstances[id] = new Chart(canvas, {
       type: "line",
       data: {
         labels: xLabels,
         datasets: [
-          areaSet("在线", share.online, COLORS.green, "rgba(82, 196, 26, 0.55)"),
-          areaSet("离线", share.offline, COLORS.orange, "rgba(250, 140, 22, 0.55)"),
-          areaSet("未接入", share.unaccess, "#8c8c8c", "rgba(140, 140, 140, 0.45)"),
+          areaSet("未自检", uncheckedSeries, PALETTE.blue.line, gradientFill(PALETTE.blue), "origin"),
+          areaSet("已修复", repairSeries, PALETTE.teal.line, gradientFill(PALETTE.teal), "-1"),
+          areaSet("修复失败", failSeries, PALETTE.coral.line, gradientFill(PALETTE.coral), "-1"),
+        ],
+      },
+      options: stackedCountOptions(yMax),
+    });
+  }
+
+  function createIssueStackChart(id, countSeries, accessSeries, onlineSeries, countLabel, xLabels) {
+    var canvas = $(id);
+    if (!canvas || typeof Chart === "undefined") return;
+    destroyChart(id);
+    var share = buildStatusShare(accessSeries, onlineSeries);
+    var stackedMax = 0;
+    for (var i = 0; i < share.offline.length; i++) {
+      stackedMax = Math.max(stackedMax, share.offline[i] + share.unaccess[i]);
+    }
+    var yMax = Math.max(8, Math.ceil(stackedMax / 2) * 2);
+    var opts = stackedAreaOptions(countSeries, countLabel, yMax, "%");
+    opts.scales.y.ticks.stepSize = yMax <= 10 ? 2 : 5;
+    chartInstances[id] = new Chart(canvas, {
+      type: "line",
+      data: {
+        labels: xLabels,
+        datasets: [
+          areaSet("离线", share.offline, PALETTE.coral.line, gradientFill(PALETTE.coral), "origin"),
+          areaSet("未激活", share.unaccess, PALETTE.blue.line, gradientFill(PALETTE.blue), "-1"),
         ],
       },
       options: opts,
@@ -1022,19 +1128,19 @@
 
   function renderCharts(charts) {
     var xLabels = getTimeConfig().labels;
-    createAnalysisChart("chart-ipc-analysis", charts.ipcCountTrend, charts.ipcAccessTrend, charts.ipcOnlineTrend, "工控机数量", COLORS.yellow, xLabels);
-    createAnalysisChart("chart-device-analysis", charts.deviceCountTrend, charts.deviceAccessTrend, charts.deviceOnlineTrend, "设备数量", COLORS.blue, xLabels);
+    createIssueStackChart("chart-ipc-analysis", charts.ipcCountTrend, charts.ipcAccessTrend, charts.ipcOnlineTrend, "工控机数量", xLabels);
+    createIssueStackChart("chart-device-analysis", charts.deviceCountTrend, charts.deviceAccessTrend, charts.deviceOnlineTrend, "设备数量", xLabels);
     var storeMax = Math.max.apply(null, charts.acceptedTrend.concat(charts.pendingAcceptTrend, charts.pendingDeployTrend));
     createLineChart(
       "chart-store-deploy-trend",
       [
-        { label: "待部署门店", data: charts.pendingDeployTrend, borderColor: COLORS.orange, backgroundColor: "rgba(250, 140, 22, 0.12)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
-        { label: "待验收门店", data: charts.pendingAcceptTrend, borderColor: COLORS.yellow, backgroundColor: COLORS.yellowFill, fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
-        { label: "已验收门店", data: charts.acceptedTrend, borderColor: COLORS.green, backgroundColor: COLORS.greenFill, fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+        { label: "待部署任务", data: charts.pendingDeployTrend, borderColor: PALETTE.orange.line, backgroundColor: "rgba(255, 166, 52, 0.12)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+        { label: "待验收任务", data: charts.pendingAcceptTrend, borderColor: PALETTE.blue.line, backgroundColor: "rgba(41, 147, 229, 0.12)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+        { label: "已验收任务", data: charts.acceptedTrend, borderColor: PALETTE.teal.line, backgroundColor: "rgba(12, 202, 185, 0.12)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
       ],
       0,
       Math.max(1, Math.ceil(storeMax * 1.08)),
-      "家",
+      "个",
       xLabels,
       true
     );
@@ -1043,12 +1149,12 @@
     createLineChart(
       "chart-deferred-accept-trend",
       [
-        { label: "暂缓验收门店", data: charts.deferredAcceptTrend, borderColor: "#8c8c8c", backgroundColor: "rgba(140, 140, 140, 0.15)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
-        { label: "验收不通过门店", data: charts.rejectedAcceptTrend, borderColor: "#f5222d", backgroundColor: "rgba(245, 34, 45, 0.12)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+        { label: "暂缓验收任务", data: charts.deferredAcceptTrend, borderColor: PALETTE.purple.line, backgroundColor: "rgba(123, 121, 241, 0.12)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+        { label: "验收不通过任务", data: charts.rejectedAcceptTrend, borderColor: PALETTE.coral.line, backgroundColor: "rgba(247, 101, 107, 0.12)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
       ],
       0,
       Math.max(1, Math.ceil(exceptionMax * 1.08)),
-      "家",
+      "个",
       xLabels
     );
   }
@@ -1131,6 +1237,8 @@
     ipcCheckCount: [2860, 3010, 2940, 3120, 3050, 2980, 3210],
     ipcCheckIssue: [86, 92, 78, 101, 88, 84, 96],
     ipcCheckRepair: [72, 80, 70, 88, 79, 76, 90],
+    ipcUnchecked: [928, 786, 864, 695, 772, 851, 632],
+    ipcRepairFail: [14, 12, 8, 13, 9, 8, 6],
     deviceCheckCount: [18200, 19120, 18640, 19880, 19350, 18990, 20110],
     deviceCheckIssue: [420, 455, 398, 510, 462, 441, 488],
     ratioUnmaintained: [18, 22, 16, 24, 19, 21, 17],
@@ -1142,11 +1250,11 @@
   };
 
   var STABILITY_DEVICES = [
-    { key: "water", label: "水表", online: 94.1, color: "#1890ff", trends: { "0-20": [8.2, 9.4, 7.6, 10.2, 8.8, 9.1, 8.4], "20-50": [32.4, 35.1, 31.6, 38.2, 34.5, 33.8, 36.0], "50-80": [62.1, 66.4, 64.2, 70.5, 68.1, 65.4, 67.2], "80-100": [92.4, 93.1, 92.8, 93.6, 93.9, 94.0, 94.1] } },
-    { key: "meter", label: "电表", online: 93.8, color: "#ffb900", trends: { "0-20": [6.4, 7.8, 6.1, 8.6, 7.2, 6.9, 7.5], "20-50": [28.6, 31.2, 27.4, 34.8, 30.5, 29.6, 32.1], "50-80": [58.4, 61.2, 59.6, 66.8, 63.4, 60.8, 64.2], "80-100": [92.6, 93.2, 93.0, 93.4, 93.5, 93.7, 93.8] } },
-    { key: "fridge", label: "冰箱", online: 95.4, color: "#52c41a", trends: { "0-20": [4.2, 5.1, 3.8, 6.4, 4.8, 4.4, 5.2], "20-50": [26.4, 29.2, 25.6, 32.8, 28.4, 27.1, 30.2], "50-80": [55.2, 58.6, 56.4, 63.8, 60.2, 57.6, 61.4], "80-100": [94.2, 94.6, 94.8, 95.0, 95.1, 95.3, 95.4] } },
-    { key: "cold", label: "冷库", online: 94.1, color: "#fa8c16", trends: { "0-20": [5.6, 6.8, 5.1, 7.4, 6.2, 5.8, 6.4], "20-50": [29.2, 32.6, 28.4, 36.1, 31.8, 30.4, 33.5], "50-80": [57.8, 61.4, 59.2, 66.6, 62.8, 60.2, 64.1], "80-100": [93.2, 93.6, 93.4, 93.8, 94.0, 94.0, 94.1] } },
-    { key: "ac", label: "空调", online: 95.8, color: "#722ed1", trends: { "0-20": [3.8, 4.6, 3.2, 5.8, 4.4, 3.9, 4.8], "20-50": [27.1, 30.4, 26.2, 33.6, 29.2, 28.0, 31.4], "50-80": [56.4, 59.8, 57.6, 64.2, 61.0, 58.4, 62.6], "80-100": [94.4, 94.8, 95.0, 95.2, 95.4, 95.6, 95.8] } },
+    { key: "water", label: "水表", online: 94.1, color: "#2993E5", trends: { "0-20": [8.2, 9.4, 7.6, 10.2, 8.8, 9.1, 8.4], "20-50": [32.4, 35.1, 31.6, 38.2, 34.5, 33.8, 36.0], "50-80": [62.1, 66.4, 64.2, 70.5, 68.1, 65.4, 67.2], "80-100": [92.4, 93.1, 92.8, 93.6, 93.9, 94.0, 94.1] } },
+    { key: "meter", label: "电表", online: 93.8, color: "#0CCAB9", trends: { "0-20": [6.4, 7.8, 6.1, 8.6, 7.2, 6.9, 7.5], "20-50": [28.6, 31.2, 27.4, 34.8, 30.5, 29.6, 32.1], "50-80": [58.4, 61.2, 59.6, 66.8, 63.4, 60.8, 64.2], "80-100": [92.6, 93.2, 93.0, 93.4, 93.5, 93.7, 93.8] } },
+    { key: "fridge", label: "冰箱", online: 95.4, color: "#FFA634", trends: { "0-20": [4.2, 5.1, 3.8, 6.4, 4.8, 4.4, 5.2], "20-50": [26.4, 29.2, 25.6, 32.8, 28.4, 27.1, 30.2], "50-80": [55.2, 58.6, 56.4, 63.8, 60.2, 57.6, 61.4], "80-100": [94.2, 94.6, 94.8, 95.0, 95.1, 95.3, 95.4] } },
+    { key: "cold", label: "冷库", online: 94.1, color: "#F7656B", trends: { "0-20": [5.6, 6.8, 5.1, 7.4, 6.2, 5.8, 6.4], "20-50": [29.2, 32.6, 28.4, 36.1, 31.8, 30.4, 33.5], "50-80": [57.8, 61.4, 59.2, 66.6, 62.8, 60.2, 64.1], "80-100": [93.2, 93.6, 93.4, 93.8, 94.0, 94.0, 94.1] } },
+    { key: "ac", label: "空调", online: 95.8, color: "#7B79F1", trends: { "0-20": [3.8, 4.6, 3.2, 5.8, 4.4, 3.9, 4.8], "20-50": [27.1, 30.4, 26.2, 33.6, 29.2, 28.0, 31.4], "50-80": [56.4, 59.8, 57.6, 64.2, 61.0, 58.4, 62.6], "80-100": [94.4, 94.8, 95.0, 95.2, 95.4, 95.6, 95.8] } },
   ];
 
   function scopeVolumeFactor() {
@@ -1168,31 +1276,19 @@
     });
   }
 
+  function scaleExtraCount(series) {
+    var factor = getTimeConfig().workFactor * scopeVolumeFactor();
+    return resizeSeries(series, getTimeConfig().points).map(function (value) {
+      return Math.max(0, Math.round(value * factor));
+    });
+  }
+
   function fitRateSeries(series, endValue) {
     var resized = resizeSeries(series, getTimeConfig().points);
     var delta = endValue - resized[resized.length - 1];
     return resized.map(function (value) {
       return Math.max(0, Math.min(99.9, Math.round((value + delta) * 10) / 10));
     });
-  }
-
-  function renderHealthTable() {
-    var body = $("ops-health-body");
-    if (!body) return;
-    var factor = scopeVolumeFactor();
-    var rows = HEALTH_ROWS.filter(function (row) {
-      return currentDeviceType === "all" || row.key === currentDeviceType;
-    });
-    body.innerHTML = rows.map(function (row) {
-      var linked = Math.max(1, Math.round(row.linked * factor));
-      var should = Math.max(linked, Math.round(row.should * factor));
-      var online = Math.max(1, Math.round(row.online * factor));
-      var accessRate = should ? (linked / should) * 100 : 0;
-      var onlineRate = linked ? (online / linked) * 100 : 0;
-      return "<tr><td>" + row.type + "</td><td>" + formatNum(should) + "</td><td>" + formatPct(accessRate) +
-        "%</td><td>" + formatPct(onlineRate) + "%</td><td>" + formatPct(row.acceptedRate) +
-        "%</td><td>" + formatPct(row.acceptedOnlineRate) + "%</td><td>" + formatPct(row.unacceptedOnlineRate) + "%</td></tr>";
-    }).join("");
   }
 
   function filterStabilityCards() {
@@ -1257,11 +1353,13 @@
   function renderExtraCharts() {
     if (typeof Chart === "undefined") return;
     var line = { fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 };
-    renderSplitChart("ops-chart-ipc-check", [
-      Object.assign({ label: "自检数量", data: scaleExtraSeries(EXTRA_SERIES.ipcCheckCount, false), yAxisID: "y", borderColor: COLORS.yellow, backgroundColor: COLORS.yellowFill }, line),
-      Object.assign({ label: "问题数量", data: scaleExtraSeries(EXTRA_SERIES.ipcCheckIssue, false), yAxisID: "y1", borderColor: COLORS.orange, backgroundColor: "rgba(250, 140, 22, 0.12)" }, line),
-      Object.assign({ label: "自检修复", data: scaleExtraSeries(EXTRA_SERIES.ipcCheckRepair, false), yAxisID: "y1", borderColor: COLORS.green, backgroundColor: COLORS.greenFill }, line),
-    ], "自检", "问题 / 修复");
+    createIpcCheckStackChart(
+      "ops-chart-ipc-check",
+      scaleExtraCount(EXTRA_SERIES.ipcUnchecked),
+      scaleExtraCount(EXTRA_SERIES.ipcCheckRepair),
+      scaleExtraCount(EXTRA_SERIES.ipcRepairFail),
+      getTimeConfig().labels
+    );
     var ratio = $("ops-chart-ratio");
     if (ratio) {
       destroyChart("ops-chart-ratio");
@@ -1272,8 +1370,8 @@
         data: {
           labels: getTimeConfig().labels,
           datasets: [
-            Object.assign({ label: "倍率未维护", data: scaleExtraSeries(EXTRA_SERIES.ratioUnmaintained, true), borderColor: COLORS.orange, backgroundColor: "rgba(250, 140, 22, 0.12)" }, line),
-            Object.assign({ label: "验收倍率与配置倍率不一致", data: scaleExtraSeries(EXTRA_SERIES.ratioMismatch, true), borderColor: "#f5222d", backgroundColor: "rgba(245, 34, 45, 0.12)" }, line),
+            Object.assign({ label: "倍率未维护", data: scaleExtraSeries(EXTRA_SERIES.ratioUnmaintained, true), borderColor: PALETTE.orange.line, backgroundColor: "rgba(255, 166, 52, 0.12)" }, line),
+            Object.assign({ label: "验收倍率与配置倍率不一致", data: scaleExtraSeries(EXTRA_SERIES.ratioMismatch, true), borderColor: PALETTE.coral.line, backgroundColor: "rgba(247, 101, 107, 0.12)" }, line),
           ],
         },
         options: ratioOpts,
@@ -1284,12 +1382,12 @@
     togglePlanChartCard("trend-wireless", showWireless);
     togglePlanChartCard("trend-wired", showWired);
     if (showWireless) {
-      renderRateTrendChart("ops-chart-wireless", EXTRA_SERIES.wirelessOnlineRate, DEVICE_TYPE_META.fridge.online);
+      renderDeviceCountTrendChart("ops-chart-wireless", "wireless", EXTRA_SERIES.wirelessOffline);
     } else {
       destroyChart("ops-chart-wireless");
     }
     if (showWired) {
-      renderRateTrendChart("ops-chart-wired", EXTRA_SERIES.wiredOnlineRate, wiredOnlineEndRate());
+      renderDeviceCountTrendChart("ops-chart-wired", "wired", EXTRA_SERIES.wiredOffline);
     } else {
       destroyChart("ops-chart-wired");
     }
@@ -1303,53 +1401,99 @@
     if (card) card.classList.toggle("is-hidden", !show);
   }
 
-  function wiredOnlineEndRate() {
-    if (currentDeviceType !== "all" && currentDeviceType !== "fridge" && deviceTypeMeta().online) {
-      return deviceTypeMeta().online;
-    }
+  function deviceGroupStats(kind) {
+    var factor = scopeVolumeFactor();
+    var should = 0;
     var linked = 0;
     var online = 0;
     HEALTH_ROWS.forEach(function (row) {
-      if (row.key === "fridge") return;
+      var wireless = row.key === "fridge";
+      if (kind === "wireless" && !wireless) return;
+      if (kind === "wired" && wireless) return;
+      if (currentDeviceType !== "all" && row.key !== currentDeviceType) return;
+      should += row.should;
       linked += row.linked;
       online += row.online;
     });
-    return linked ? (online / linked) * 100 : 0;
+    should = Math.max(0, Math.round(should * factor));
+    linked = Math.max(0, Math.round(linked * factor));
+    online = Math.max(0, Math.round(online * factor));
+    if (linked > should) linked = should;
+    if (online > linked) online = linked;
+    return {
+      total: should,
+      offline: Math.max(0, linked - online),
+      unactivated: Math.max(0, should - linked),
+    };
   }
 
-  function renderRateTrendChart(id, baseSeries, endOnline) {
+  function fitCountSeries(baseSeries, endValue) {
+    var factor = scopeVolumeFactor();
+    var resized = resizeSeries(baseSeries, getTimeConfig().points).map(function (value) {
+      return Math.max(0, Math.round(value * factor));
+    });
+    if (!resized.length) return [];
+    var delta = endValue - resized[resized.length - 1];
+    return resized.map(function (value) {
+      return Math.max(0, Math.round(value + delta));
+    });
+  }
+
+  function buildUnactivatedSeries(endValue) {
+    var points = getTimeConfig().points;
+    var series = [];
+    var start = Math.max(endValue, Math.round(endValue * 1.08));
+    for (var i = 0; i < points; i++) {
+      var t = points === 1 ? 1 : i / (points - 1);
+      series.push(Math.max(0, Math.round(start + (endValue - start) * t)));
+    }
+    return series;
+  }
+
+  function deviceCountStackOptions(totalSeries, yMax) {
+    var opts = stackedCountOptions(yMax);
+    opts.plugins.tooltip.callbacks = {
+      label: function (ctx) {
+        var count = Number(ctx.raw) || 0;
+        var total = Number(totalSeries[ctx.dataIndex]) || 0;
+        var pct = total ? (count / total) * 100 : 0;
+        return ctx.dataset.label + ": " + formatNum(count) + "台（" + pct.toFixed(1) + "%）";
+      },
+      footer: function (items) {
+        if (!items.length) return "";
+        var total = Number(totalSeries[items[0].dataIndex]) || 0;
+        return "设备总数 " + formatNum(total) + "台";
+      },
+    };
+    return opts;
+  }
+
+  function renderDeviceCountTrendChart(id, kind, offlineBase) {
     var canvas = $(id);
     if (!canvas || typeof Chart === "undefined") return;
     destroyChart(id);
-    var endValue = currentStoreId ? endOnline : Math.max(0, Math.min(99.9, endOnline + (storeTypeMeta().rateDelta || 0)));
-    var onlineSeries = fitRateSeries(baseSeries, endValue);
-    var offlineSeries = onlineSeries.map(function (value) {
-      return Math.round((100 - value) * 10) / 10;
+    var stats = deviceGroupStats(kind);
+    var offlineSeries = fitCountSeries(offlineBase, stats.offline);
+    var unactivatedSeries = buildUnactivatedSeries(stats.unactivated);
+    var totalSeries = offlineSeries.map(function () {
+      return stats.total;
     });
-    var line = { fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 };
-    var opts = baseOptions("%");
-    opts.scales.y.beginAtZero = true;
-    opts.scales.y.min = 0;
-    opts.scales.y.max = 100;
-    opts.scales.y.ticks.stepSize = 20;
-    opts.scales.y.ticks.callback = function (value) {
-      return value + "%";
-    };
-    opts.plugins.tooltip.callbacks = {
-      label: function (ctx) {
-        return ctx.dataset.label + ": " + Number(ctx.raw).toFixed(1) + "%";
-      },
-    };
+    var stackedMax = 0;
+    for (var i = 0; i < offlineSeries.length; i++) {
+      stackedMax = Math.max(stackedMax, (offlineSeries[i] || 0) + (unactivatedSeries[i] || 0));
+    }
+    var step = integerCountStep(Math.max(1, Math.ceil(stackedMax * 1.08)));
+    var yMax = Math.max(step, Math.ceil((stackedMax * 1.08) / step) * step);
     chartInstances[id] = new Chart(canvas, {
       type: "line",
       data: {
         labels: getTimeConfig().labels,
         datasets: [
-          Object.assign({ label: "在线率", data: onlineSeries, borderColor: COLORS.green, backgroundColor: COLORS.greenFill }, line),
-          Object.assign({ label: "离线率", data: offlineSeries, borderColor: COLORS.orange, backgroundColor: "rgba(250, 140, 22, 0.12)" }, line),
+          areaSet("离线", offlineSeries, PALETTE.coral.line, gradientFill(PALETTE.coral), "origin"),
+          areaSet("未激活", unactivatedSeries, PALETTE.blue.line, gradientFill(PALETTE.blue), "-1"),
         ],
       },
-      options: opts,
+      options: deviceCountStackOptions(totalSeries, yMax),
     });
   }
 
@@ -1642,7 +1786,6 @@
     var data = applyDeviceType(applyStoreType(resolveData()));
     updateKpi(data);
     updateChartMetaTexts();
-    renderHealthTable();
     filterStabilityCards();
     if (topoMode) renderTopo();
     if (typeof Chart === "undefined") return;

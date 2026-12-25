@@ -1603,6 +1603,38 @@ table.data-table tbody tr:hover {
   color: #333;
 }
 
+.ops-plan-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ops-mod-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ops-mod-tag-store {
+  background: #fff4d6;
+  color: #8a6a00;
+  border: 1px solid #ffd666;
+}
+
+.ops-mod-tag-device {
+  background: #eef5ff;
+  color: #2f6fbf;
+  border: 1px solid #c5dbf7;
+}
+
 .ops-plan-block {
   padding: 0 0 8px;
 }

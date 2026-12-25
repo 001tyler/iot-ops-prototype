@@ -615,7 +615,10 @@
             <div class="ops-plan-modules">
                 <div class="ops-plan-mod">
                   <div class="ops-plan-mod-head">
-                    <h3 class="ops-plan-mod-title">工控机分析</h3>
+                    <div class="ops-plan-title-row">
+                      <h3 class="ops-plan-mod-title">工控机分析</h3>
+                      <span class="ops-mod-tag ops-mod-tag-device">设备</span>
+                    </div>
                   </div>
                   <div class="ops-plan-block ops-plan-block-realtime">
                     <div class="ops-plan-block-head">
@@ -661,7 +664,10 @@
                 </div>
                 <div class="ops-plan-mod">
                   <div class="ops-plan-mod-head">
-                    <h3 class="ops-plan-mod-title">IOT设备分析</h3>
+                    <div class="ops-plan-title-row">
+                      <h3 class="ops-plan-mod-title">IOT设备分析</h3>
+                      <span class="ops-mod-tag ops-mod-tag-device">设备</span>
+                    </div>
                   </div>
                   <div class="ops-plan-block ops-plan-block-realtime">
                     <div class="ops-plan-block-head">
@@ -715,7 +721,10 @@
 
               <div class="ops-plan-mod">
                 <div class="ops-plan-mod-head">
-                  <h3 class="ops-plan-mod-title">门店部署任务分析</h3>
+                  <div class="ops-plan-title-row">
+                    <h3 class="ops-plan-mod-title">门店部署任务分析</h3>
+                    <span class="ops-mod-tag ops-mod-tag-store">店</span>
+                  </div>
                 </div>
                 <div class="ops-plan-block ops-plan-block-realtime">
                   <div class="ops-plan-block-head">
@@ -724,27 +733,27 @@
                   </div>
                   <div class="ops-plan-kpis ops-plan-kpis-5">
                     <div class="ops-kpi-card">
-                      <div class="ops-kpi-label" id="plan-ops-kpi-store-pending-label">待部署门店</div>
+                      <div class="ops-kpi-label" id="plan-ops-kpi-store-pending-label">待部署任务</div>
                       <div class="ops-kpi-value" id="plan-ops-kpi-store-pending">412</div>
                       <div class="ops-kpi-sub" id="plan-ops-kpi-store-pending-sub"></div>
                     </div>
                     <div class="ops-kpi-card">
-                      <div class="ops-kpi-label" id="plan-ops-kpi-store-accepting-label">待验收门店</div>
+                      <div class="ops-kpi-label" id="plan-ops-kpi-store-accepting-label">待验收任务</div>
                       <div class="ops-kpi-value" id="plan-ops-kpi-store-accepting">856</div>
                       <div class="ops-kpi-sub" id="plan-ops-kpi-store-accepting-sub"></div>
                     </div>
                     <div class="ops-kpi-card">
-                      <div class="ops-kpi-label" id="plan-ops-kpi-store-accepted-label">已验收门店</div>
+                      <div class="ops-kpi-label" id="plan-ops-kpi-store-accepted-label">已验收任务</div>
                       <div class="ops-kpi-value" id="plan-ops-kpi-store-accepted">5,946</div>
                       <div class="ops-kpi-sub" id="plan-ops-kpi-store-accepted-sub"></div>
                     </div>
                     <div class="ops-kpi-card">
-                      <div class="ops-kpi-label" id="plan-ops-kpi-store-deferred-label">暂缓验收门店</div>
+                      <div class="ops-kpi-label" id="plan-ops-kpi-store-deferred-label">暂缓验收任务</div>
                       <div class="ops-kpi-value" id="plan-ops-kpi-store-deferred">186</div>
                       <div class="ops-kpi-sub" id="plan-ops-kpi-store-deferred-sub"></div>
                     </div>
                     <div class="ops-kpi-card">
-                      <div class="ops-kpi-label" id="plan-ops-kpi-store-rejected-label">验收不通过门店</div>
+                      <div class="ops-kpi-label" id="plan-ops-kpi-store-rejected-label">验收不通过任务</div>
                       <div class="ops-kpi-value" id="plan-ops-kpi-store-rejected">64</div>
                       <div class="ops-kpi-sub" id="plan-ops-kpi-store-rejected-sub"></div>
                     </div>
@@ -754,7 +763,7 @@
                   <div class="ops-plan-charts">
                     <div class="chart-card ops-plan-chart">
                       <div class="chart-card-head">
-                        <h3 class="chart-card-title">门店部署趋势分析</h3>
+                        <h3 class="chart-card-title">任务部署趋势分析</h3>
                         <span class="chart-card-meta ops-chart-meta-trend">本周</span>
                       </div>
                       <div class="chart-card-body"><canvas id="plan-chart-store-deploy-trend" height="120"></canvas></div>
@@ -771,24 +780,13 @@
               </div>
             </div>
 
-            <div class="dash-mod table-card ops-engineering-card" data-dash-mod="category">
-              <div class="ops-section-title">设备健康度</div>
-              <div class="table-scroll">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>设备类型</th><th>设备总数</th><th>接入率</th><th>在线率</th><th>已完成验收率</th><th>已验收在线率</th><th>未验收在线率</th>
-                    </tr>
-                  </thead>
-                  <tbody id="plan-ops-health-body"></tbody>
-                </table>
-              </div>
-            </div>
-
             <div class="ops-plan-stability-row">
               <div class="dash-mod chart-card" data-dash-mod="stability-trend">
                 <div class="chart-card-head">
-                  <h3 class="chart-card-title">设备稳定度趋势</h3>
+                  <div class="ops-plan-title-row">
+                    <h3 class="chart-card-title">设备稳定度趋势</h3>
+                    <span class="ops-mod-tag ops-mod-tag-device">设备</span>
+                  </div>
                   <span class="chart-card-meta ops-chart-meta-trend">本周</span>
                 </div>
                 <div class="dash-band-bar">
@@ -804,7 +802,10 @@
               </div>
               <div class="chart-card dash-mod" data-dash-mod="trend-ratio">
                 <div class="chart-card-head">
-                  <h3 class="chart-card-title">倍率异常趋势</h3>
+                  <div class="ops-plan-title-row">
+                    <h3 class="chart-card-title">倍率异常趋势</h3>
+                    <span class="ops-mod-tag ops-mod-tag-device">设备</span>
+                  </div>
                   <span class="chart-card-meta ops-chart-meta-trend">本周</span>
                 </div>
                 <div class="chart-card-body"><canvas id="plan-ops-chart-ratio" height="120"></canvas></div>
@@ -835,11 +836,11 @@
                   </select>
                 </div>
                 <div class="filter-item">
-                  <label for="filter-offline-object">问题类型</label>
+                  <label for="filter-offline-object">问题定位</label>
                   <select id="filter-offline-object">
                     <option value="">请选择</option>
-                    <option value="北向问题">北向问题</option>
-                    <option value="南向问题">南向问题</option>
+                    <option value="北向">北向</option>
+                    <option value="南向">南向</option>
                   </select>
                 </div>
                 <div class="filter-item">
@@ -889,7 +890,7 @@
                       <th>餐厅编号</th>
                       <th>品类</th>
                       <th>设备名称</th>
-                      <th>问题类型</th>
+                      <th>问题定位</th>
                       <th>离线开始时间</th>
                       <th>恢复时间</th>
                       <th>持续时长</th>

@@ -9,7 +9,6 @@
   var currentTimeRange = "week";
   var currentStoreType = "direct";
   var currentDeviceType = "all";
-  var currentBand = "80-100";
   var topoMode = false;
   var topoOpen = { store: true, cloud: true, ipc: true, water: false, meter: false, dtu: false, ac: false, cold: false, fridge: false, waterDev: false, meterDev: false, acDev: false, coldDev: false };
 
@@ -379,7 +378,7 @@
         ipcOnline: k.ipcOnline,
         ipcOnlineDelta: k.ipcOnlineDelta,
         deviceCount: Math.max(1, cnt(k.deviceCount)),
-        deviceCountSub: meta.factor === 1 ? k.deviceCountSub : meta.label + " IoT 设备",
+        deviceCountSub: meta.factor === 1 ? k.deviceCountSub : meta.label + "设备",
         deviceAccess: meta.access,
         deviceAccessDelta: k.deviceAccessDelta,
         deviceOnline: meta.online,
@@ -663,13 +662,13 @@
       scopeLabel: meta.label,
       kpi: {
         ipcCount: meta.ipcBase + seed * 3,
-        ipcCountSub: meta.label + "在册工控机",
+        ipcCountSub: meta.label + "工控机",
         ipcAccess: k.ipcAccess - 0.4 + seed * 0.1,
         ipcAccessDelta: 0.2,
         ipcOnline: k.ipcOnline - 0.6 + seed * 0.08,
         ipcOnlineDelta: -0.2,
         deviceCount: meta.deviceBase + seed * 120,
-        deviceCountSub: meta.label + " IoT 设备",
+        deviceCountSub: meta.label + "设备",
         deviceAccess: k.deviceAccess - 0.8 + seed * 0.1,
         deviceAccessDelta: 0.15,
         deviceOnline: k.deviceOnline - 1.2 + seed * 0.12,
@@ -769,14 +768,20 @@
     return buildMarketData(currentScope);
   }
 
+  function deployedTotalText(total, accessRate) {
+    var safeTotal = Math.max(0, Math.round(Number(total) || 0));
+    var deployed = Math.max(0, Math.min(safeTotal, Math.round(safeTotal * (Number(accessRate) || 0) / 100)));
+    return formatNum(deployed) + "/" + formatNum(safeTotal);
+  }
+
   function updateKpi(data) {
-    $("ops-kpi-ipc-count").textContent = formatNum(data.kpi.ipcCount);
+    $("ops-kpi-ipc-count").textContent = deployedTotalText(data.kpi.ipcCount, data.kpi.ipcAccess);
     $("ops-kpi-ipc-count-sub").textContent = data.kpi.ipcCountSub;
     $("ops-kpi-ipc-access").innerHTML = formatPct(data.kpi.ipcAccess) + '<span class="ops-kpi-unit">%</span>';
     $("ops-kpi-ipc-access-sub").innerHTML = trendHtml(data.kpi.ipcAccessDelta);
     $("ops-kpi-ipc-online").innerHTML = formatPct(data.kpi.ipcOnline) + '<span class="ops-kpi-unit">%</span>';
     $("ops-kpi-ipc-online-sub").innerHTML = trendHtml(data.kpi.ipcOnlineDelta);
-    $("ops-kpi-device-count").textContent = formatNum(data.kpi.deviceCount);
+    $("ops-kpi-device-count").textContent = deployedTotalText(data.kpi.deviceCount, data.kpi.deviceAccess);
     $("ops-kpi-device-count-sub").textContent = currentStoreId ? "" : data.kpi.deviceCountSub;
     $("ops-kpi-device-access").innerHTML = formatPct(data.kpi.deviceAccess) + '<span class="ops-kpi-unit">%</span>';
     $("ops-kpi-device-access-sub").innerHTML = trendHtml(data.kpi.deviceAccessDelta);
@@ -796,6 +801,10 @@
     metaPane.querySelectorAll(".ops-chart-meta-trend").forEach(function (el) {
       el.textContent = cfg.trendMeta;
     });
+    var stabilityMeta = $("ops-stability-device-meta");
+    if (stabilityMeta) {
+      stabilityMeta.textContent = stabilityScopeLabel() + " · " + cfg.trendMeta;
+    }
     metaPane.querySelectorAll(".ops-chart-meta-alert").forEach(function (el) {
       el.textContent = cfg.alertMeta;
     });
@@ -1004,7 +1013,7 @@
         var pct = Number(ctx.raw) || 0;
         var total = Number(countSeries[ctx.dataIndex]) || 0;
         var count = Math.round((total * pct) / 100);
-        return ctx.dataset.label + ": " + pct.toFixed(1) + "%（" + formatNum(count) + "台）";
+        return ctx.dataset.label + "：" + pct.toFixed(1) + "%（" + formatNum(count) + "台）";
       },
       footer: function (items) {
         if (!items.length) return "";
@@ -1061,7 +1070,7 @@
           total += Number(datasets[i].data[ctx.dataIndex]) || 0;
         }
         var pct = total ? (count / total) * 100 : 0;
-        return ctx.dataset.label + ": " + formatNum(count) + "台（" + pct.toFixed(1) + "%）";
+        return ctx.dataset.label + "：" + formatNum(count) + "台（" + pct.toFixed(1) + "%）";
       },
       footer: function (items) {
         if (!items.length) return "";
@@ -1092,12 +1101,19 @@
       data: {
         labels: xLabels,
         datasets: [
-          areaSet("未自检", uncheckedSeries, PALETTE.blue.line, gradientFill(PALETTE.blue), "origin"),
+          areaSet("尚未自检", uncheckedSeries, PALETTE.blue.line, gradientFill(PALETTE.blue), "origin"),
           areaSet("已修复", repairSeries, PALETTE.teal.line, gradientFill(PALETTE.teal), "-1"),
           areaSet("修复失败", failSeries, PALETTE.coral.line, gradientFill(PALETTE.coral), "-1"),
         ],
       },
       options: stackedCountOptions(yMax),
+    });
+  }
+
+  function shareToCountSeries(countSeries, shareSeries) {
+    return shareSeries.map(function (share, index) {
+      var total = Number(countSeries[index]) || 0;
+      return Math.max(0, Math.round((total * (Number(share) || 0)) / 100));
     });
   }
 
@@ -1119,24 +1135,49 @@
         labels: xLabels,
         datasets: [
           areaSet("离线", share.offline, PALETTE.coral.line, gradientFill(PALETTE.coral), "origin"),
-          areaSet("未激活", share.unaccess, PALETTE.blue.line, gradientFill(PALETTE.blue), "-1"),
+          areaSet("未接入", share.unaccess, PALETTE.blue.line, gradientFill(PALETTE.blue), "-1"),
         ],
       },
       options: opts,
     });
   }
 
+  function createIpcCountStackChart(id, countSeries, accessSeries, onlineSeries, xLabels) {
+    var canvas = $(id);
+    if (!canvas || typeof Chart === "undefined") return;
+    destroyChart(id);
+    var share = buildStatusShare(accessSeries, onlineSeries);
+    var offlineSeries = shareToCountSeries(countSeries, share.offline);
+    var disconnectedSeries = shareToCountSeries(countSeries, share.unaccess);
+    var stackedMax = 0;
+    for (var i = 0; i < offlineSeries.length; i++) {
+      stackedMax = Math.max(stackedMax, (offlineSeries[i] || 0) + (disconnectedSeries[i] || 0));
+    }
+    var step = integerCountStep(Math.max(1, Math.ceil(stackedMax * 1.08)));
+    var yMax = Math.max(step, Math.ceil((stackedMax * 1.08) / step) * step);
+    chartInstances[id] = new Chart(canvas, {
+      type: "line",
+      data: {
+        labels: xLabels,
+        datasets: [
+          areaSet("离线", offlineSeries, PALETTE.coral.line, gradientFill(PALETTE.coral), "origin"),
+          areaSet("未连通", disconnectedSeries, PALETTE.blue.line, gradientFill(PALETTE.blue), "-1"),
+        ],
+      },
+      options: deviceCountStackOptions(countSeries, yMax, "工控机总数"),
+    });
+  }
+
   function renderCharts(charts) {
     var xLabels = getTimeConfig().labels;
-    createIssueStackChart("chart-ipc-analysis", charts.ipcCountTrend, charts.ipcAccessTrend, charts.ipcOnlineTrend, "工控机数量", xLabels);
-    createIssueStackChart("chart-device-analysis", charts.deviceCountTrend, charts.deviceAccessTrend, charts.deviceOnlineTrend, "设备数量", xLabels);
-    var storeMax = Math.max.apply(null, charts.acceptedTrend.concat(charts.pendingAcceptTrend, charts.pendingDeployTrend));
+    createIpcCountStackChart("chart-ipc-analysis", charts.ipcCountTrend, charts.ipcAccessTrend, charts.ipcOnlineTrend, xLabels);
+    createIssueStackChart("chart-device-analysis", charts.deviceCountTrend, charts.deviceAccessTrend, charts.deviceOnlineTrend, "设备总数", xLabels);
+    var storeMax = Math.max.apply(null, charts.pendingAcceptTrend.concat(charts.pendingDeployTrend));
     createLineChart(
       "chart-store-deploy-trend",
       [
         { label: "待部署任务", data: charts.pendingDeployTrend, borderColor: PALETTE.orange.line, backgroundColor: "rgba(255, 166, 52, 0.12)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
         { label: "待验收任务", data: charts.pendingAcceptTrend, borderColor: PALETTE.blue.line, backgroundColor: "rgba(41, 147, 229, 0.12)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
-        { label: "已验收任务", data: charts.acceptedTrend, borderColor: PALETTE.teal.line, backgroundColor: "rgba(12, 202, 185, 0.12)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
       ],
       0,
       Math.max(1, Math.ceil(storeMax * 1.08)),
@@ -1283,14 +1324,6 @@
     });
   }
 
-  function fitRateSeries(series, endValue) {
-    var resized = resizeSeries(series, getTimeConfig().points);
-    var delta = endValue - resized[resized.length - 1];
-    return resized.map(function (value) {
-      return Math.max(0, Math.min(99.9, Math.round((value + delta) * 10) / 10));
-    });
-  }
-
   function filterStabilityCards() {
     var pane = document.querySelector('.content-pane[data-page-id="ops-overview-plan"]');
     if (!pane) return;
@@ -1301,32 +1334,149 @@
     });
   }
 
+  var STABILITY_BANDS = [
+    { key: "20", label: "在线率 0-20%", tone: PALETTE.coral },
+    { key: "50", label: "在线率 20-50%", tone: PALETTE.orange },
+    { key: "80", label: "在线率 50-80%", tone: PALETTE.blue },
+    { key: "100", label: "在线率 80-100%", tone: PALETTE.teal },
+  ];
+
+  var STABILITY_BAND_BASE = {
+    water: [0.031, 0.054, 0.112, 0.803],
+    meter: [0.024, 0.046, 0.098, 0.832],
+    fridge: [0.018, 0.038, 0.086, 0.858],
+    cold: [0.026, 0.049, 0.104, 0.821],
+    ac: [0.015, 0.034, 0.079, 0.872],
+  };
+
+  function stabilityScopeLabel() {
+    if (currentDeviceType === "all") return "全部设备";
+    return (DEVICE_TYPE_META[currentDeviceType] && DEVICE_TYPE_META[currentDeviceType].label) || "全部设备";
+  }
+
+  function stabilityScopeDevices() {
+    return STABILITY_DEVICES.filter(function (item) {
+      return currentDeviceType === "all" || item.key === currentDeviceType;
+    });
+  }
+
+  function stabilityDeviceTotal(deviceKey) {
+    var factor = scopeVolumeFactor();
+    var row = HEALTH_ROWS.filter(function (item) {
+      return item.key === deviceKey;
+    })[0];
+    return row ? Math.max(1, Math.round(row.should * factor)) : 1;
+  }
+
+  function stabilityBandShares(deviceKey, index) {
+    var base = STABILITY_BAND_BASE[deviceKey] || STABILITY_BAND_BASE.water;
+    var wave = Math.sin((index + 1) * 0.85 + deviceKey.length) * 0.006;
+    var shares = [
+      Math.max(0.008, base[0] + wave),
+      Math.max(0.02, base[1] - wave * 0.4),
+      Math.max(0.04, base[2] + wave * 0.3),
+      0,
+    ];
+    shares[3] = Math.max(0.5, 1 - shares[0] - shares[1] - shares[2]);
+    var sum = shares[0] + shares[1] + shares[2] + shares[3];
+    return shares.map(function (share) {
+      return share / sum;
+    });
+  }
+
+  function allocateBandCounts(total, shares) {
+    var counts = [];
+    var used = 0;
+    for (var i = 0; i < shares.length - 1; i++) {
+      var count = Math.max(0, Math.round(total * shares[i]));
+      counts.push(count);
+      used += count;
+    }
+    counts.push(Math.max(0, total - used));
+    return counts;
+  }
+
+  function stabilityBandSeries() {
+    var points = getTimeConfig().points;
+    var devices = stabilityScopeDevices();
+    var series = STABILITY_BANDS.map(function () {
+      return [];
+    });
+    var totals = [];
+    for (var i = 0; i < points; i++) {
+      var bandTotals = [0, 0, 0, 0];
+      var pointTotal = 0;
+      devices.forEach(function (device) {
+        var total = stabilityDeviceTotal(device.key);
+        var counts = allocateBandCounts(total, stabilityBandShares(device.key, i));
+        pointTotal += total;
+        for (var b = 0; b < 4; b++) bandTotals[b] += counts[b];
+      });
+      totals.push(pointTotal);
+      for (var j = 0; j < 4; j++) series[j].push(bandTotals[j]);
+    }
+    return { series: series, totals: totals };
+  }
+
+  function stabilityShareStackOptions(countSeries, totalSeries) {
+    var opts = baseOptions("占比（%）");
+    opts.scales.x.stacked = true;
+    opts.scales.y.stacked = true;
+    opts.scales.y.beginAtZero = true;
+    opts.scales.y.min = 0;
+    opts.scales.y.max = 100;
+    opts.scales.y.ticks.stepSize = 20;
+    opts.scales.y.ticks.callback = function (value) {
+      return String(Math.round(value));
+    };
+    opts.plugins.legend.position = "bottom";
+    opts.plugins.legend.align = "center";
+    opts.plugins.legend.labels.usePointStyle = true;
+    opts.plugins.legend.labels.pointStyle = "circle";
+    opts.plugins.legend.labels.boxWidth = 8;
+    opts.plugins.legend.labels.boxHeight = 8;
+    opts.plugins.tooltip.callbacks = {
+      label: function (ctx) {
+        var count = Number(countSeries[ctx.datasetIndex][ctx.dataIndex]) || 0;
+        var total = Number(totalSeries[ctx.dataIndex]) || 0;
+        var pct = total ? (count / total) * 100 : 0;
+        return ctx.dataset.label + "：" + formatNum(count) + "台（" + pct.toFixed(1) + "%）";
+      },
+      footer: function (items) {
+        if (!items.length) return "";
+        var total = Number(totalSeries[items[0].dataIndex]) || 0;
+        return "设备总数 " + formatNum(total) + "台";
+      },
+    };
+    return opts;
+  }
+
   function renderStabilityTrend() {
     var canvas = $("ops-chart-stability");
     if (!canvas || typeof Chart === "undefined") return;
     destroyChart("ops-chart-stability");
-    var limits = currentBand.split("-").map(Number);
-    var line = { fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 };
-    var devices = STABILITY_DEVICES.filter(function (item) {
-      return currentDeviceType === "all" || item.key === currentDeviceType;
-    });
-    var datasets = devices.map(function (item) {
-      var raw = item.trends[currentBand] || item.trends["80-100"];
-      var endRate = currentStoreId ? item.online : Math.max(0, Math.min(99.9, item.online + (storeTypeMeta().rateDelta || 0)));
-      var data = currentBand === "80-100" ? fitRateSeries(raw, endRate) : resizeSeries(raw, getTimeConfig().points);
-      data = data.map(function (value) {
-        return Math.max(limits[0], Math.min(limits[1], Math.round(value * 10) / 10));
+    var bandData = stabilityBandSeries();
+    var shareSeries = bandData.series.map(function (counts) {
+      return counts.map(function (count, index) {
+        var total = bandData.totals[index] || 0;
+        return total ? (count / total) * 100 : 0;
       });
-      return Object.assign({ label: item.label, data: data, borderColor: item.color, backgroundColor: "transparent" }, line);
     });
-    var opts = baseOptions("在线率(%)");
-    opts.scales.y.beginAtZero = false;
-    opts.scales.y.min = limits[0];
-    opts.scales.y.max = limits[1];
     chartInstances["ops-chart-stability"] = new Chart(canvas, {
       type: "line",
-      data: { labels: getTimeConfig().labels, datasets: datasets },
-      options: opts,
+      data: {
+        labels: getTimeConfig().labels,
+        datasets: STABILITY_BANDS.map(function (band, index) {
+          return areaSet(
+            band.label,
+            shareSeries[index],
+            band.tone.line,
+            gradientFill(band.tone),
+            index === 0 ? "origin" : "-1"
+          );
+        }),
+      },
+      options: stabilityShareStackOptions(bandData.series, bandData.totals),
     });
   }
 
@@ -1370,8 +1520,8 @@
         data: {
           labels: getTimeConfig().labels,
           datasets: [
-            Object.assign({ label: "倍率未维护", data: scaleExtraSeries(EXTRA_SERIES.ratioUnmaintained, true), borderColor: PALETTE.orange.line, backgroundColor: "rgba(255, 166, 52, 0.12)" }, line),
-            Object.assign({ label: "验收倍率与配置倍率不一致", data: scaleExtraSeries(EXTRA_SERIES.ratioMismatch, true), borderColor: PALETTE.coral.line, backgroundColor: "rgba(247, 101, 107, 0.12)" }, line),
+            Object.assign({ label: "倍率未配置", data: scaleExtraSeries(EXTRA_SERIES.ratioUnmaintained, true), borderColor: PALETTE.orange.line, backgroundColor: "rgba(255, 166, 52, 0.12)" }, line),
+            Object.assign({ label: "验收倍率与配置不一致", data: scaleExtraSeries(EXTRA_SERIES.ratioMismatch, true), borderColor: PALETTE.coral.line, backgroundColor: "rgba(247, 101, 107, 0.12)" }, line),
           ],
         },
         options: ratioOpts,
@@ -1450,19 +1600,20 @@
     return series;
   }
 
-  function deviceCountStackOptions(totalSeries, yMax) {
+  function deviceCountStackOptions(totalSeries, yMax, totalLabel) {
     var opts = stackedCountOptions(yMax);
+    var footerLabel = totalLabel || "设备总数";
     opts.plugins.tooltip.callbacks = {
       label: function (ctx) {
         var count = Number(ctx.raw) || 0;
         var total = Number(totalSeries[ctx.dataIndex]) || 0;
         var pct = total ? (count / total) * 100 : 0;
-        return ctx.dataset.label + ": " + formatNum(count) + "台（" + pct.toFixed(1) + "%）";
+        return ctx.dataset.label + "：" + formatNum(count) + "台（" + pct.toFixed(1) + "%）";
       },
       footer: function (items) {
         if (!items.length) return "";
         var total = Number(totalSeries[items[0].dataIndex]) || 0;
-        return "设备总数 " + formatNum(total) + "台";
+        return footerLabel + " " + formatNum(total) + "台";
       },
     };
     return opts;
@@ -1490,7 +1641,7 @@
         labels: getTimeConfig().labels,
         datasets: [
           areaSet("离线", offlineSeries, PALETTE.coral.line, gradientFill(PALETTE.coral), "origin"),
-          areaSet("未激活", unactivatedSeries, PALETTE.blue.line, gradientFill(PALETTE.blue), "-1"),
+          areaSet("未接入", unactivatedSeries, PALETTE.blue.line, gradientFill(PALETTE.blue), "-1"),
         ],
       },
       options: deviceCountStackOptions(totalSeries, yMax),
@@ -1567,50 +1718,50 @@
   function topoStorePorts() {
     var rate = topoOnlineText();
     var fridges = [
-      { tag: "DTU", name: "厨房-冰箱-1", code: "SEC661944076432157", time: topoClock("14:14:26") },
-      { tag: "DTU", name: "DTU1", code: "SEC661982424950741", time: topoClock("14:14:48") },
-      { tag: "DTU", name: "厨房-冰箱-2", code: "SEC661982252936465", time: topoClock("14:14:37") },
-      { tag: "DTU", name: "厨房-冰箱-3", code: "SEC755147823756642", time: topoClock("14:14:33") },
-      { tag: "DTU", name: "厨房-冰箱-4", code: "SEC661982424950736", time: topoClock("14:14:52") },
-      { tag: "DTU", name: "厨房-冰箱-5", code: "SEC661982252936453", time: topoClock("14:14:53") },
-      { tag: "DTU", name: "走道箱-冰箱-1", code: "SEC755147823756066", time: topoClock("14:14:22") },
-      { tag: "DTU", name: "厨房-冰箱-6", code: "SEC661982252936477", time: topoClock("14:14:12") },
+      { tag: "网关", name: "厨房-冰箱-1", code: "SEC661944076432157", time: topoClock("14:14:26") },
+      { tag: "网关", name: "无线网关-1", code: "SEC661982424950741", time: topoClock("14:14:48") },
+      { tag: "网关", name: "厨房-冰箱-2", code: "SEC661982252936465", time: topoClock("14:14:37") },
+      { tag: "网关", name: "厨房-冰箱-3", code: "SEC755147823756642", time: topoClock("14:14:33") },
+      { tag: "网关", name: "厨房-冰箱-4", code: "SEC661982424950736", time: topoClock("14:14:52") },
+      { tag: "网关", name: "厨房-冰箱-5", code: "SEC661982252936453", time: topoClock("14:14:53") },
+      { tag: "网关", name: "走道箱-冰箱-1", code: "SEC755147823756066", time: topoClock("14:14:22") },
+      { tag: "网关", name: "厨房-冰箱-6", code: "SEC661982252936477", time: topoClock("14:14:12") },
     ];
     var waters = [
-      { tag: "串口", name: "Water1总水总表", code: "481b327d3ad2434c9d5a2719fe6db394", time: topoClock("14:16:54") },
-      { tag: "串口", name: "Water2产区用水", code: "6bd2170e37aa461e9527f597dd2d11acb", time: topoClock("14:16:17") },
+      { tag: "接口", name: "Water1总水总表", code: "481b327d3ad2434c9d5a2719fe6db394", time: topoClock("14:16:54") },
+      { tag: "接口", name: "Water2产区用水", code: "6bd2170e37aa461e9527f597dd2d11acb", time: topoClock("14:16:17") },
     ];
     var meters = [
-      { tag: "串口", name: "DTSU12照明", code: "dcbddf1da2121445b8\na21a7410c921b74", time: topoClock("14:45:19") },
-      { tag: "串口", name: "DTSU13通风设备", code: "4ab4bb266eb04a3e\n8b8ac566931af14c", time: topoClock("14:45:21") },
-      { tag: "串口", name: "DTSU11总表（1号\n进线）", code: "0c2afda3ba/14a95b\n7e6ecacb7ec4bd1", time: topoClock("14:46:22") },
-      { tag: "串口", name: "DTSU14空调", code: "28c9138ac3c6499/b\n101b9b465162b95", time: topoClock("14:45:20") },
-      { tag: "串口", name: "DTSU15冷藏库15", code: "1bec5c/b391445248\nd1c0288515eb1c6", time: topoClock("14:45:24") },
-      { tag: "串口", name: "DTSU22薯条炉", code: "282964dbc13d464d9\n79d9d8733939678", time: topoClock("14:45:23") },
-      { tag: "串口", name: "DTSU23炸鸡炉", code: "632d39e9beca4af6b\nac6a65c5078b1c5", time: topoClock("14:45:22") },
-      { tag: "串口", name: "DTSU24煎炉", code: "8918339fc40c4875b8\n57d2ad773bd2c6", time: topoClock("14:46:23") },
+      { tag: "接口", name: "DTSU12照明", code: "dcbddf1da2121445b8\na21a7410c921b74", time: topoClock("14:45:19") },
+      { tag: "接口", name: "DTSU13通风设备", code: "4ab4bb266eb04a3e\n8b8ac566931af14c", time: topoClock("14:45:21") },
+      { tag: "接口", name: "DTSU11总表（1号\n进线）", code: "0c2afda3ba/14a95b\n7e6ecacb7ec4bd1", time: topoClock("14:46:22") },
+      { tag: "接口", name: "DTSU14空调", code: "28c9138ac3c6499/b\n101b9b465162b95", time: topoClock("14:45:20") },
+      { tag: "接口", name: "DTSU15冷藏库15", code: "1bec5c/b391445248\nd1c0288515eb1c6", time: topoClock("14:45:24") },
+      { tag: "接口", name: "DTSU22薯条炉", code: "282964dbc13d464d9\n79d9d8733939678", time: topoClock("14:45:23") },
+      { tag: "接口", name: "DTSU23炸鸡炉", code: "632d39e9beca4af6b\nac6a65c5078b1c5", time: topoClock("14:45:22") },
+      { tag: "接口", name: "DTSU24煎炉", code: "8918339fc40c4875b8\n57d2ad773bd2c6", time: topoClock("14:46:23") },
     ];
     var acs = [
-      { tag: "串口", name: "外围-空调-1", code: "SEC66198224249508\n01", time: topoClock("14:45:16") },
-      { tag: "串口", name: "大堂-空调-1", code: "SEC66199877743517\n17", time: topoClock("14:42:28") },
-      { tag: "串口", name: "外围-空调-2", code: "SEC66198224249508\n00", time: topoClock("14:42:28") },
-      { tag: "串口", name: "外围-空调-3", code: "SEC66199877743517\n25", time: topoClock("14:43:57") },
-      { tag: "串口", name: "大堂-空调-2", code: "SEC6619822529864\n99", time: topoClock("14:45:17") },
-      { tag: "串口", name: "后区-空调-1", code: "SEC6619822529865\n00", time: topoClock("14:45:28") },
-      { tag: "串口", name: "经理室-空调-1", code: "SEC6619822529865\n01", time: topoClock("14:42:28") },
+      { tag: "接口", name: "外围-空调-1", code: "SEC66198224249508\n01", time: topoClock("14:45:16") },
+      { tag: "接口", name: "大堂-空调-1", code: "SEC66199877743517\n17", time: topoClock("14:42:28") },
+      { tag: "接口", name: "外围-空调-2", code: "SEC66198224249508\n00", time: topoClock("14:42:28") },
+      { tag: "接口", name: "外围-空调-3", code: "SEC66199877743517\n25", time: topoClock("14:43:57") },
+      { tag: "接口", name: "大堂-空调-2", code: "SEC6619822529864\n99", time: topoClock("14:45:17") },
+      { tag: "接口", name: "后区-空调-1", code: "SEC6619822529865\n00", time: topoClock("14:45:28") },
+      { tag: "接口", name: "经理室-空调-1", code: "SEC6619822529865\n01", time: topoClock("14:42:28") },
     ];
     var colds = [
-      { tag: "串口", name: "后区-冷库-2", code: "SEC6619822529865\n09", time: topoClock("14:46:07") },
-      { tag: "串口", name: "后区-冷库-3", code: "SEC66199877743517\n20", time: topoClock("14:45:37") },
-      { tag: "串口", name: "外围-冷库-1", code: "SEC6619822529865\n02", time: topoClock("14:42:21") },
-      { tag: "串口", name: "外围-冷库-2", code: "SEC66199877743517\n18", time: topoClock("14:42:18") },
+      { tag: "接口", name: "后区-冷库-2", code: "SEC6619822529865\n09", time: topoClock("14:46:07") },
+      { tag: "接口", name: "后区-冷库-3", code: "SEC66199877743517\n20", time: topoClock("14:45:37") },
+      { tag: "接口", name: "外围-冷库-1", code: "SEC6619822529865\n02", time: topoClock("14:42:21") },
+      { tag: "接口", name: "外围-冷库-2", code: "SEC66199877743517\n18", time: topoClock("14:42:18") },
     ];
     var catalog = [
-      { key: "dtu", device: "fridge", name: "无线/蓝牙网关\n(DTU)", icon: "dtu", clock: "14:16:12", total: 8, child: { key: "fridge", name: "冰箱", icon: "fridge", devices: fridges } },
-      { key: "water", device: "water", name: "水表串口", icon: "port", clock: "14:16:07", total: 2, child: { key: "waterDev", name: "水表", icon: "water", devices: waters } },
-      { key: "meter", device: "meter", name: "电表串口", icon: "port", clock: "14:16:33", total: 8, child: { key: "meterDev", name: "电表", icon: "meter", clock: "14:46:23", devices: meters } },
-      { key: "ac", device: "ac", name: "空调串口", icon: "port", clock: "14:16:38", total: 7, child: { key: "acDev", name: "空调", icon: "ac", clock: "14:45:28", devices: acs } },
-      { key: "cold", device: "cold", name: "冷库串口", icon: "port", clock: "14:16:07", total: 4, child: { key: "coldDev", name: "冷库", icon: "cold", clock: "14:46:07", devices: colds } },
+      { key: "dtu", device: "fridge", name: "无线网关", icon: "dtu", clock: "14:16:12", total: 8, child: { key: "fridge", name: "冰箱", icon: "fridge", devices: fridges } },
+      { key: "water", device: "water", name: "水表接口", icon: "port", clock: "14:16:07", total: 2, child: { key: "waterDev", name: "水表", icon: "water", devices: waters } },
+      { key: "meter", device: "meter", name: "电表接口", icon: "port", clock: "14:16:33", total: 8, child: { key: "meterDev", name: "电表", icon: "meter", clock: "14:46:23", devices: meters } },
+      { key: "ac", device: "ac", name: "空调接口", icon: "port", clock: "14:16:38", total: 7, child: { key: "acDev", name: "空调", icon: "ac", clock: "14:45:28", devices: acs } },
+      { key: "cold", device: "cold", name: "冷库接口", icon: "port", clock: "14:16:07", total: 4, child: { key: "coldDev", name: "冷库", icon: "cold", clock: "14:46:07", devices: colds } },
     ];
     var list = currentDeviceType === "all" ? catalog : catalog.filter(function (port) { return port.device === currentDeviceType; });
     return list.map(function (port) {
@@ -1647,7 +1798,7 @@
   }
 
   function topoMetrics(online, total) {
-    return '<div class="ops-topo-metrics"><span>在线率</span><strong>' + topoEsc(online) + '</strong><span>总设备数</span><strong>' + topoEsc(total) + '</strong></div>';
+    return '<div class="ops-topo-metrics"><span>在线率</span><strong>' + topoEsc(online) + '</strong><span>设备总数</span><strong>' + topoEsc(total) + '</strong></div>';
   }
 
   function topoGlobe() {
@@ -1739,7 +1890,7 @@
     html += '<div class="ops-topo-card is-store"><div class="ops-topo-name">' + topoStoreTitle() + '</div>' + topoMetrics(online, String(total)) + topoChevron("store", topoOpen.store) + '</div>';
     if (showCloud) {
       html += '<div class="ops-topo-link"></div>';
-      html += '<div class="ops-topo-card is-cloud"><div class="ops-topo-name">云平台</div><div class="ops-topo-sub">' + topoEsc(stamp) + '</div>' + topoChevron("cloud", topoOpen.cloud) + '</div>';
+      html += '<div class="ops-topo-card is-cloud"><div class="ops-topo-name">IoT 云平台</div><div class="ops-topo-sub">' + topoEsc(stamp) + '</div>' + topoChevron("cloud", topoOpen.cloud) + '</div>';
     }
     if (showIpc) {
       html += '<div class="ops-topo-link is-globe">' + topoGlobe() + '</div>';
@@ -1896,21 +2047,6 @@
       deviceSelect.addEventListener("change", function () {
         currentDeviceType = deviceSelect.value || "all";
         refreshDashboard();
-      });
-    }
-
-    var bandTabs = $("ops-band-tabs");
-    if (bandTabs) {
-      bandTabs.addEventListener("click", function (e) {
-        var tab = e.target.closest(".ops-scope-tab");
-        if (!tab || !tab.dataset.band) return;
-        currentBand = tab.dataset.band;
-        bandTabs.querySelectorAll(".ops-scope-tab").forEach(function (item) {
-          var active = item === tab;
-          item.classList.toggle("is-active", active);
-          item.setAttribute("aria-selected", active ? "true" : "false");
-        });
-        renderStabilityTrend();
       });
     }
 

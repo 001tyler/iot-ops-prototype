@@ -576,12 +576,12 @@
                   </div>
                   <div class="ops-scope-block ops-store-block" id="plan-ops-store-block">
                     <label class="ops-scope-title" for="plan-ops-store-query">餐厅</label>
-                    <input id="plan-ops-store-query" class="form-control ops-store-query" type="search" placeholder="输入餐厅名称或编号" autocomplete="off" aria-label="餐厅名称或编号" />
+                    <input id="plan-ops-store-query" class="form-control ops-store-query" type="search" placeholder="餐厅名称或编号" autocomplete="off" aria-label="餐厅名称或编号" />
                   </div>
                   <div class="ops-scope-block">
                     <label class="ops-scope-title" for="plan-ops-device-type-select">设备类型</label>
                     <select id="plan-ops-device-type-select" class="form-control ops-filter-select" aria-label="设备类型">
-                      <option value="all" selected>全部</option>
+                      <option value="all" selected>全部设备</option>
                       <option value="meter">电表</option>
                       <option value="water">水表</option>
                       <option value="fridge">冰箱</option>
@@ -616,19 +616,19 @@
                 <div class="ops-plan-mod">
                   <div class="ops-plan-mod-head">
                     <div class="ops-plan-title-row">
-                      <h3 class="ops-plan-mod-title">工控机分析</h3>
+                      <h3 class="ops-plan-mod-title">工控机运行</h3>
                       <span class="ops-mod-tag ops-mod-tag-device">设备</span>
                     </div>
                   </div>
                   <div class="ops-plan-block ops-plan-block-realtime">
                     <div class="ops-plan-block-head">
-                      <span class="ops-plan-block-title">实时数据</span>
-                      <span class="ops-plan-block-meta">当前</span>
+                      <span class="ops-plan-block-title">核心指标</span>
+                      <span class="ops-plan-block-meta">实时</span>
                     </div>
                     <div class="ops-plan-kpis ops-plan-kpis-3">
                       <div class="ops-kpi-card">
-                        <div class="ops-kpi-label">工控机数量</div>
-                        <div class="ops-kpi-value" id="plan-ops-kpi-ipc-count">3,842</div>
+                        <div class="ops-kpi-label">已部署 / 门店总数</div>
+                        <div class="ops-kpi-value ops-kpi-ratio" id="plan-ops-kpi-ipc-count">3,719/3,842</div>
                         <div class="ops-kpi-sub" id="plan-ops-kpi-ipc-count-sub"></div>
                       </div>
                       <div class="ops-kpi-card">
@@ -647,14 +647,14 @@
                     <div class="ops-plan-charts">
                       <div class="chart-card ops-plan-chart">
                         <div class="chart-card-head">
-                          <h3 class="chart-card-title">工控机趋势分析</h3>
+                          <h3 class="chart-card-title">工控机离线与未连通</h3>
                           <span class="chart-card-meta ops-chart-meta-trend">本周</span>
                         </div>
                         <div class="chart-card-body"><canvas id="plan-chart-ipc-analysis" height="120"></canvas></div>
                       </div>
                       <div class="chart-card ops-plan-chart">
                         <div class="chart-card-head">
-                          <h3 class="chart-card-title">工控机自检及修复趋势</h3>
+                          <h3 class="chart-card-title">工控机自检与修复</h3>
                           <span class="chart-card-meta ops-chart-meta-trend">本周</span>
                         </div>
                         <div class="chart-card-body"><canvas id="plan-ops-chart-ipc-check" height="120"></canvas></div>
@@ -665,19 +665,19 @@
                 <div class="ops-plan-mod">
                   <div class="ops-plan-mod-head">
                     <div class="ops-plan-title-row">
-                      <h3 class="ops-plan-mod-title">IOT设备分析</h3>
+                      <h3 class="ops-plan-mod-title">IoT 设备运行</h3>
                       <span class="ops-mod-tag ops-mod-tag-device">设备</span>
                     </div>
                   </div>
                   <div class="ops-plan-block ops-plan-block-realtime">
                     <div class="ops-plan-block-head">
-                      <span class="ops-plan-block-title">实时数据</span>
-                      <span class="ops-plan-block-meta">当前</span>
+                      <span class="ops-plan-block-title">核心指标</span>
+                      <span class="ops-plan-block-meta">实时</span>
                     </div>
                     <div class="ops-plan-kpis ops-plan-kpis-3">
                       <div class="ops-kpi-card">
-                        <div class="ops-kpi-label">设备数量</div>
-                        <div class="ops-kpi-value" id="plan-ops-kpi-device-count">128,560</div>
+                        <div class="ops-kpi-label">已接入 / 设备总数</div>
+                        <div class="ops-kpi-value ops-kpi-ratio" id="plan-ops-kpi-device-count">117,632/128,560</div>
                         <div class="ops-kpi-sub" id="plan-ops-kpi-device-count-sub"></div>
                       </div>
                       <div class="ops-kpi-card">
@@ -695,7 +695,7 @@
                   <div class="ops-plan-block ops-plan-block-trend">
                     <div class="chart-card ops-plan-chart">
                       <div class="chart-card-head">
-                        <h3 class="chart-card-title">设备趋势分析</h3>
+                        <h3 class="chart-card-title">设备离线与未接入</h3>
                         <span class="chart-card-meta ops-chart-meta-trend">本周</span>
                       </div>
                       <div class="chart-card-body"><canvas id="plan-chart-device-analysis" height="120"></canvas></div>
@@ -703,14 +703,14 @@
                     <div class="ops-plan-charts">
                       <div class="chart-card ops-plan-chart dash-mod" data-dash-mod="trend-wireless">
                         <div class="chart-card-head">
-                          <h3 class="chart-card-title">无线设备趋势</h3>
+                          <h3 class="chart-card-title">无线设备离线与未接入</h3>
                           <span class="chart-card-meta ops-chart-meta-trend">本周</span>
                         </div>
                         <div class="chart-card-body"><canvas id="plan-ops-chart-wireless" height="120"></canvas></div>
                       </div>
                       <div class="chart-card ops-plan-chart dash-mod" data-dash-mod="trend-wired">
                         <div class="chart-card-head">
-                          <h3 class="chart-card-title">有线设备趋势</h3>
+                          <h3 class="chart-card-title">有线设备离线与未接入</h3>
                           <span class="chart-card-meta ops-chart-meta-trend">本周</span>
                         </div>
                         <div class="chart-card-body"><canvas id="plan-ops-chart-wired" height="120"></canvas></div>
@@ -722,14 +722,14 @@
               <div class="ops-plan-mod">
                 <div class="ops-plan-mod-head">
                   <div class="ops-plan-title-row">
-                    <h3 class="ops-plan-mod-title">门店部署任务分析</h3>
+                    <h3 class="ops-plan-mod-title">门店部署任务</h3>
                     <span class="ops-mod-tag ops-mod-tag-store">店</span>
                   </div>
                 </div>
                 <div class="ops-plan-block ops-plan-block-realtime">
                   <div class="ops-plan-block-head">
-                    <span class="ops-plan-block-title">实时数据</span>
-                    <span class="ops-plan-block-meta">当前</span>
+                    <span class="ops-plan-block-title">核心指标</span>
+                    <span class="ops-plan-block-meta">实时</span>
                   </div>
                   <div class="ops-plan-kpis ops-plan-kpis-5">
                     <div class="ops-kpi-card">
@@ -763,14 +763,14 @@
                   <div class="ops-plan-charts">
                     <div class="chart-card ops-plan-chart">
                       <div class="chart-card-head">
-                        <h3 class="chart-card-title">任务部署趋势分析</h3>
+                        <h3 class="chart-card-title">待部署与待验收任务</h3>
                         <span class="chart-card-meta ops-chart-meta-trend">本周</span>
                       </div>
                       <div class="chart-card-body"><canvas id="plan-chart-store-deploy-trend" height="120"></canvas></div>
                     </div>
                     <div class="chart-card ops-plan-chart">
                       <div class="chart-card-head">
-                        <h3 class="chart-card-title">异常趋势</h3>
+                        <h3 class="chart-card-title">验收异常任务</h3>
                         <span class="chart-card-meta ops-chart-meta-trend">本周</span>
                       </div>
                       <div class="chart-card-body"><canvas id="plan-chart-deferred-accept-trend" height="120"></canvas></div>
@@ -784,26 +784,17 @@
               <div class="dash-mod chart-card" data-dash-mod="stability-trend">
                 <div class="chart-card-head">
                   <div class="ops-plan-title-row">
-                    <h3 class="chart-card-title">设备稳定度趋势</h3>
+                    <h3 class="chart-card-title">设备在线率分布</h3>
                     <span class="ops-mod-tag ops-mod-tag-device">设备</span>
                   </div>
-                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
-                </div>
-                <div class="dash-band-bar">
-                  <span class="ops-scope-title">在线率区间</span>
-                  <div class="ops-scope-tabs" id="plan-ops-band-tabs" role="tablist" aria-label="在线率区间">
-                    <button type="button" class="ops-scope-tab" data-band="0-20" role="tab" aria-selected="false">0-20%</button>
-                    <button type="button" class="ops-scope-tab" data-band="20-50" role="tab" aria-selected="false">20-50%</button>
-                    <button type="button" class="ops-scope-tab" data-band="50-80" role="tab" aria-selected="false">50-80%</button>
-                    <button type="button" class="ops-scope-tab is-active" data-band="80-100" role="tab" aria-selected="true">80-100%</button>
-                  </div>
+                  <span class="chart-card-meta" id="plan-ops-stability-device-meta">全部设备 · 本周</span>
                 </div>
                 <div class="chart-card-body"><canvas id="plan-ops-chart-stability" height="120"></canvas></div>
               </div>
               <div class="chart-card dash-mod" data-dash-mod="trend-ratio">
                 <div class="chart-card-head">
                   <div class="ops-plan-title-row">
-                    <h3 class="chart-card-title">倍率异常趋势</h3>
+                    <h3 class="chart-card-title">倍率异常次数</h3>
                     <span class="ops-mod-tag ops-mod-tag-device">设备</span>
                   </div>
                   <span class="chart-card-meta ops-chart-meta-trend">本周</span>

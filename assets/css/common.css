@@ -1556,6 +1556,12 @@ table.data-table tbody tr:hover {
   line-height: 1.2;
 }
 
+.ops-kpi-ratio {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
 .ops-kpi-unit {
   font-size: 16px;
   font-weight: 700;

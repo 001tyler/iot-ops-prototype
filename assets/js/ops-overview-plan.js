@@ -1111,12 +1111,19 @@
     opts.plugins.legend.labels.pointStyle = "circle";
     opts.plugins.legend.labels.boxWidth = 8;
     opts.plugins.legend.labels.boxHeight = 8;
+    opts.plugins.legend.labels.filter = function (item) {
+      return !!item.text;
+    };
+    opts.plugins.tooltip.filter = function (item) {
+      return !!(item.dataset && item.dataset.label);
+    };
     opts.plugins.tooltip.callbacks = {
       label: function (ctx) {
         var count = Number(ctx.raw) || 0;
         var datasets = ctx.chart.data.datasets || [];
         var total = 0;
         for (var i = 0; i < datasets.length; i++) {
+          if (!datasets[i].label) continue;
           total += Number(datasets[i].data[ctx.dataIndex]) || 0;
         }
         var pct = total ? (count / total) * 100 : 0;
@@ -1436,6 +1443,42 @@
     });
   }
 
+  function radarLabelFont(active, weight) {
+    var size = active ? 13 : 12;
+    var family = (typeof Chart !== "undefined" && Chart.defaults && Chart.defaults.font && Chart.defaults.font.family) || "sans-serif";
+    return (weight || (active ? "700" : "400")) + " " + size + "px " + family;
+  }
+
+  var radarRateLabelPlugin = {
+    id: "radarRateLabelPlugin",
+    afterDraw: function (chart) {
+      var scale = chart.scales.r;
+      if (!scale || typeof scale.getPointLabelPosition !== "function") return;
+      var values = (chart.data.datasets[0] && chart.data.datasets[0].data) || [];
+      var ctx = chart.ctx;
+      ctx.save();
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      for (var i = 0; i < RADAR_DEVICES.length; i++) {
+        var box = scale.getPointLabelPosition(i);
+        if (!box) continue;
+        var active = radarDeviceActive(i);
+        var name = RADAR_DEVICES[i].label;
+        var pct = " " + formatPct(Number(values[i]) || 0) + "%";
+        var nameFont = radarLabelFont(active);
+        var pctFont = nameFont;
+        ctx.font = nameFont;
+        var nameWidth = ctx.measureText(name).width;
+        ctx.fillStyle = active ? "#1a1a1a" : "#c5c5c5";
+        ctx.fillText(name, box.left, (box.top + box.bottom) / 2);
+        ctx.font = pctFont;
+        ctx.fillStyle = active ? "#999999" : "#d0d0d0";
+        ctx.fillText(pct, box.left + nameWidth, (box.top + box.bottom) / 2);
+      }
+      ctx.restore();
+    },
+  };
+
   function renderRadarChart(id, label, values, tone, dimBorder, fill, dimFill, dimPoint) {
     var canvas = $(id);
     if (!canvas || typeof Chart === "undefined") return;
@@ -1444,8 +1487,8 @@
     chartInstances[id] = new Chart(canvas, {
       type: "radar",
       data: {
-        labels: RADAR_DEVICES.map(function (item) {
-          return item.label;
+        labels: RADAR_DEVICES.map(function (item, index) {
+          return item.label + " " + formatPct(Number(values[index]) || 0) + "%";
         }),
         datasets: [
           {
@@ -1462,10 +1505,13 @@
           },
         ],
       },
-      plugins: [radarHighlightPlugin],
+      plugins: [radarHighlightPlugin, radarRateLabelPlugin],
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        layout: {
+          padding: { top: 10, right: 36, bottom: 8, left: 36 },
+        },
         plugins: {
           legend: { display: false },
           tooltip: {
@@ -1494,9 +1540,7 @@
             grid: { color: "#ececec" },
             angleLines: { color: "#ececec" },
             pointLabels: {
-              color: function (ctx) {
-                return radarDeviceActive(ctx.index) ? "#1a1a1a" : "#c5c5c5";
-              },
+              color: "transparent",
               font: function (ctx) {
                 return radarDeviceActive(ctx.index)
                   ? { size: 13, weight: "700" }

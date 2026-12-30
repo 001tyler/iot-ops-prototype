@@ -1853,19 +1853,14 @@ table.data-table tbody tr:hover {
   flex: 0 0 auto;
 }
 
-.ops-plan-share-seg-access { background: #ffc72c; }
-.ops-plan-share-seg-unaccess { background: #ff9e8a; }
-.ops-plan-share-seg-accept { background: #ffd666; }
-.ops-plan-share-seg-unaccept { background: #e85a4a; }
+.ops-plan-share-seg-access { background: #fcd466; }
+.ops-plan-share-seg-unaccess { background: #f0c4ba; }
+.ops-plan-share-seg-accept { background: #fcd466; }
+.ops-plan-share-seg-unaccept { background: #ebbcb4; }
 
 .ops-plan-share-seg-unaccept .ops-kpi-label,
 .ops-plan-share-seg-unaccept .ops-kpi-value {
-  color: #fff;
-}
-
-.ops-plan-share-seg-unaccept .ops-help-tip {
-  border-color: #fff;
-  color: #fff;
+  color: #1a1a1a;
 }
 
 #plan-ops-kpi-access-bar-on { width: 91.5%; }
@@ -1902,6 +1897,27 @@ table.data-table tbody tr:hover {
   box-shadow: none;
   min-height: 88px;
   padding: 12px 14px;
+}
+
+.ops-plan-mod .ops-kpi-card.ops-plan-kpi-gold {
+  background: #fcd466;
+}
+
+.ops-plan-mod .ops-kpi-card.ops-plan-kpi-rose {
+  background: #ebbcb4;
+}
+
+.ops-plan-mod .ops-kpi-card.ops-plan-kpi-gold .ops-kpi-label,
+.ops-plan-mod .ops-kpi-card.ops-plan-kpi-rose .ops-kpi-label,
+.ops-plan-mod .ops-kpi-card.ops-plan-kpi-gold .ops-kpi-value,
+.ops-plan-mod .ops-kpi-card.ops-plan-kpi-rose .ops-kpi-value {
+  color: #1a1a1a;
+}
+
+.ops-plan-mod .ops-kpi-card.ops-plan-kpi-gold .ops-help-tip,
+.ops-plan-mod .ops-kpi-card.ops-plan-kpi-rose .ops-help-tip {
+  border-color: #5c5c5c;
+  color: #5c5c5c;
 }
 
 .ops-plan-chart {

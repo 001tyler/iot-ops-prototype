@@ -30,6 +30,15 @@
     row("OFF20261107024", "西北市场", "乌鲁木齐友好餐厅", "6500001", "设备", "空调", "空调外机-2", "AC-6500001-02", "2026-11-07 10:05:18", "2026-11-07 15:33:40"),
     row("OFF20261116025", "西北市场", "乌鲁木齐红山餐厅", "6500008", "设备", "冰箱", "厨房-冰箱-3", "FRG-6500008-03", "2026-11-16 05:22:09", ""),
     row("OFF20261113026", "西北市场", "乌鲁木齐友好餐厅", "6500001", "网络", "工控机", "工控机", "IPC-6500001", "2026-11-13 21:16:47", "2026-11-14 00:58:31"),
+    row("OFF20261116027", "东北市场", "沈阳太原街餐厅", "1400012", "网络", "工控机", "工控机", "IPC-1400012", "2026-11-16 10:18:26", "", "unactivated"),
+    row("OFF20261116028", "东南市场", "苏州观前街餐厅", "3200016", "网络", "工控机", "工控机", "IPC-3200016", "2026-11-16 11:42:09", "", "unactivated"),
+    row("OFF20261116029", "东北市场", "沈阳中街餐厅", "1400001", "设备", "空调", "空调内机-1", "AC-1400001-01", "2026-11-16 12:06:18", ""),
+    row("OFF20261116030", "东南市场", "杭州西湖餐厅", "3300001", "设备", "冷库", "冷库内机-2", "CLD-3300001-02", "2026-11-16 09:28:44", ""),
+    row("OFF20261116031", "西南市场", "成都春熙路餐厅", "5100001", "设备", "水表", "Water1总水总表", "WTR-5100001-01", "2026-11-16 08:14:33", "", "unactivated"),
+    row("OFF20261116032", "西南市场", "重庆解放碑餐厅", "5000001", "设备", "电表", "DTSU12照明", "MTR-5000001-03", "2026-11-16 10:51:07", "", "unactivated"),
+    row("OFF20261116033", "西北市场", "西安钟楼餐厅", "6100001", "设备", "冰箱", "厨房-冰箱-1", "FRG-6100001-01", "2026-11-16 07:36:52", "", "unactivated"),
+    row("OFF20261116034", "东北市场", "大连青泥洼桥餐厅", "1400002", "设备", "空调", "空调外机-2", "AC-1400002-02", "2026-11-16 11:09:15", "", "unactivated"),
+    row("OFF20261116035", "东南市场", "上海南京东路餐厅", "3100001", "设备", "冷库", "冷库外机-1", "CLD-3100001-01", "2026-11-16 06:47:28", "", "unactivated"),
   ];
 
   var state = {
@@ -39,7 +48,7 @@
     ready: false,
   };
 
-  function row(id, market, storeName, storeCode, objectType, category, name, code, start, recover) {
+  function row(id, market, storeName, storeCode, objectType, category, name, code, start, recover, status) {
     return {
       id: id,
       market: market,
@@ -51,6 +60,7 @@
       code: code,
       start: start,
       recover: recover,
+      status: status || "",
     };
   }
 
@@ -88,14 +98,35 @@
   }
 
   function statusOf(record) {
+    if (record.status) return record.status;
     return record.recover ? "online" : "offline";
   }
 
+  function statusLabel(record) {
+    var status = statusOf(record);
+    if (status === "offline") return "离线";
+    if (status === "unactivated") return "未激活";
+    return "在线";
+  }
+
   function statusHtml(record) {
-    if (statusOf(record) === "offline") {
+    var status = statusOf(record);
+    if (status === "offline") {
       return '<span class="status-dot status-offline">离线</span>';
     }
+    if (status === "unactivated") {
+      return '<span class="status-dot status-unactivated">未激活</span>';
+    }
     return '<span class="status-dot status-enabled">在线</span>';
+  }
+
+  function statusMatched(record, status) {
+    if (!status) return true;
+    var current = statusOf(record);
+    if (status === "offline_unactivated") {
+      return current === "offline" || current === "unactivated";
+    }
+    return current === status;
   }
 
   function readQuery() {
@@ -118,6 +149,18 @@
     $("filter-offline-start").value = query.start;
   }
 
+  var CATEGORY_GROUPS = {
+    iot: ["水表", "电表", "冰箱", "空调", "冷库"],
+    wired: ["水表", "电表", "空调", "冷库"],
+  };
+
+  function categoryMatched(record, category) {
+    if (!category) return true;
+    var group = CATEGORY_GROUPS[category];
+    if (group) return group.indexOf(record.category) >= 0;
+    return record.category === category;
+  }
+
   function matched(record, query) {
     if (query.store) {
       var text = record.storeName + record.storeCode;
@@ -125,8 +168,8 @@
     }
     if (query.market && record.market !== query.market) return false;
     if (query.objectType && problemType(record) !== query.objectType) return false;
-    if (query.category && record.category !== query.category) return false;
-    if (query.status && statusOf(record) !== query.status) return false;
+    if (!categoryMatched(record, query.category)) return false;
+    if (!statusMatched(record, query.status)) return false;
     var day = record.start.slice(0, 10);
     if (query.start && day < query.start) return false;
     return true;
@@ -216,7 +259,7 @@
           record.start,
           record.recover || "",
           durationText(record),
-          statusOf(record) === "offline" ? "离线" : "在线",
+          statusLabel(record),
         ]
           .map(csvCell)
           .join(",")
@@ -274,6 +317,20 @@
     init: function () {
       if (!state.ready) bind();
       else render();
+    },
+    applyQuery: function (query) {
+      state.query = {
+        store: (query && query.store) || "",
+        market: (query && query.market) || "",
+        objectType: (query && query.objectType) || "",
+        category: (query && query.category) || "",
+        status: (query && query.status) || "",
+        start: (query && query.start) || "",
+      };
+      state.page = 1;
+      if (!state.ready) bind();
+      writeQuery(state.query);
+      render();
     },
   };
 })();

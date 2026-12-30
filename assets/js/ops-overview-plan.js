@@ -774,6 +774,41 @@
     return formatNum(deployed) + "/" + formatNum(safeTotal);
   }
 
+  function deviceAcceptMeta() {
+    var rows = HEALTH_ROWS.filter(function (row) {
+      return currentDeviceType === "all" || row.key === currentDeviceType;
+    });
+    var should = 0;
+    var accepted = 0;
+    var acceptedOnline = 0;
+    var unaccepted = 0;
+    var unacceptedOnline = 0;
+    rows.forEach(function (row) {
+      var acceptedCount = row.should * row.acceptedRate / 100;
+      var unacceptedCount = row.should - acceptedCount;
+      should += row.should;
+      accepted += acceptedCount;
+      unaccepted += unacceptedCount;
+      acceptedOnline += acceptedCount * row.acceptedOnlineRate / 100;
+      unacceptedOnline += unacceptedCount * row.unacceptedOnlineRate / 100;
+    });
+    return {
+      acceptedRate: should ? accepted / should * 100 : 0,
+      acceptedOnlineRate: accepted ? acceptedOnline / accepted * 100 : 0,
+      unacceptedOnlineRate: unaccepted ? unacceptedOnline / unaccepted * 100 : 0,
+    };
+  }
+
+  function setKpiText(id, text) {
+    var el = $(id);
+    if (el) el.textContent = text;
+  }
+
+  function setKpiPct(id, value) {
+    var el = $(id);
+    if (el) el.innerHTML = formatPct(value) + '<span class="ops-kpi-unit">%</span>';
+  }
+
   function updateKpi(data) {
     $("ops-kpi-ipc-count").textContent = deployedTotalText(data.kpi.ipcCount, data.kpi.ipcAccess);
     $("ops-kpi-ipc-count-sub").textContent = data.kpi.ipcCountSub;
@@ -781,12 +816,21 @@
     $("ops-kpi-ipc-access-sub").innerHTML = trendHtml(data.kpi.ipcAccessDelta);
     $("ops-kpi-ipc-online").innerHTML = formatPct(data.kpi.ipcOnline) + '<span class="ops-kpi-unit">%</span>';
     $("ops-kpi-ipc-online-sub").innerHTML = trendHtml(data.kpi.ipcOnlineDelta);
-    $("ops-kpi-device-count").textContent = deployedTotalText(data.kpi.deviceCount, data.kpi.deviceAccess);
-    $("ops-kpi-device-count-sub").textContent = currentStoreId ? "" : data.kpi.deviceCountSub;
-    $("ops-kpi-device-access").innerHTML = formatPct(data.kpi.deviceAccess) + '<span class="ops-kpi-unit">%</span>';
-    $("ops-kpi-device-access-sub").innerHTML = trendHtml(data.kpi.deviceAccessDelta);
-    $("ops-kpi-device-online").innerHTML = formatPct(data.kpi.deviceOnline) + '<span class="ops-kpi-unit">%</span>';
-    $("ops-kpi-device-online-sub").innerHTML = trendHtml(data.kpi.deviceOnlineDelta);
+    var deviceTotal = Math.max(0, Math.round(Number(data.kpi.deviceCount) || 0));
+    var deviceAccessed = Math.max(0, Math.min(deviceTotal, Math.round(deviceTotal * (Number(data.kpi.deviceAccess) || 0) / 100)));
+    var acceptMeta = deviceAcceptMeta();
+    var deviceAccepted = Math.max(0, Math.min(deviceTotal, Math.round(deviceTotal * acceptMeta.acceptedRate / 100)));
+    setKpiText("ops-kpi-device-total", formatNum(deviceTotal));
+    setKpiText("ops-kpi-device-total-sub", currentStoreId ? "" : data.kpi.deviceCountSub);
+    setKpiText("ops-kpi-device-accessed", formatNum(deviceAccessed));
+    setKpiPct("ops-kpi-device-access-rate", deviceTotal ? deviceAccessed / deviceTotal * 100 : 0);
+    setKpiPct("ops-kpi-device-accessed-online", data.kpi.deviceOnline);
+    setKpiText("ops-kpi-device-unaccessed", formatNum(Math.max(0, deviceTotal - deviceAccessed)));
+    setKpiText("ops-kpi-device-accepted", formatNum(deviceAccepted));
+    setKpiPct("ops-kpi-device-accepted-rate", deviceTotal ? deviceAccepted / deviceTotal * 100 : 0);
+    setKpiPct("ops-kpi-device-accepted-online", acceptMeta.acceptedOnlineRate);
+    setKpiText("ops-kpi-device-unaccepted", formatNum(Math.max(0, deviceTotal - deviceAccepted)));
+    setKpiPct("ops-kpi-device-unaccepted-online", acceptMeta.unacceptedOnlineRate);
     $("ops-kpi-store-pending").textContent = formatNum(data.kpi.pendingDeployStores);
     $("ops-kpi-store-accepting").textContent = formatNum(data.kpi.pendingAcceptStores);
     $("ops-kpi-store-deferred").textContent = formatNum(data.kpi.deferredAcceptStores);
@@ -801,10 +845,6 @@
     metaPane.querySelectorAll(".ops-chart-meta-trend").forEach(function (el) {
       el.textContent = cfg.trendMeta;
     });
-    var stabilityMeta = $("ops-stability-device-meta");
-    if (stabilityMeta) {
-      stabilityMeta.textContent = stabilityScopeLabel() + " · " + cfg.trendMeta;
-    }
     metaPane.querySelectorAll(".ops-chart-meta-alert").forEach(function (el) {
       el.textContent = cfg.alertMeta;
     });
@@ -1117,29 +1157,53 @@
     });
   }
 
-  function createIssueStackChart(id, countSeries, accessSeries, onlineSeries, countLabel, xLabels) {
+  function createDeviceCountTrendChart(id, label, series, totalSeries, color, fill, countLabel, xLabels) {
     var canvas = $(id);
     if (!canvas || typeof Chart === "undefined") return;
     destroyChart(id);
-    var share = buildStatusShare(accessSeries, onlineSeries);
-    var stackedMax = 0;
-    for (var i = 0; i < share.offline.length; i++) {
-      stackedMax = Math.max(stackedMax, share.offline[i] + share.unaccess[i]);
+    var maxValue = 0;
+    for (var i = 0; i < series.length; i++) {
+      maxValue = Math.max(maxValue, Number(series[i]) || 0);
     }
-    var yMax = Math.max(8, Math.ceil(stackedMax / 2) * 2);
-    var opts = stackedAreaOptions(countSeries, countLabel, yMax, "%");
-    opts.scales.y.ticks.stepSize = yMax <= 10 ? 2 : 5;
+    var step = integerCountStep(Math.max(1, Math.ceil(maxValue * 1.08)));
+    var yMax = Math.max(step, Math.ceil((maxValue * 1.08) / step) * step);
+    var opts = deviceCountStackOptions(totalSeries, yMax, countLabel);
+    opts.scales.x.stacked = false;
+    opts.scales.y.stacked = false;
     chartInstances[id] = new Chart(canvas, {
       type: "line",
       data: {
         labels: xLabels,
-        datasets: [
-          areaSet("离线", share.offline, PALETTE.coral.line, gradientFill(PALETTE.coral), "origin"),
-          areaSet("未接入", share.unaccess, PALETTE.blue.line, gradientFill(PALETTE.blue), "-1"),
-        ],
+        datasets: [areaSet(label, series, color, fill, "origin")],
       },
       options: opts,
     });
+  }
+
+  function createIssueStackChart(idOffline, idUnactivated, countSeries, accessSeries, onlineSeries, countLabel, xLabels) {
+    var share = buildStatusShare(accessSeries, onlineSeries);
+    var offlineSeries = shareToCountSeries(countSeries, share.offline);
+    var unactivatedSeries = shareToCountSeries(countSeries, share.unaccess);
+    createDeviceCountTrendChart(
+      idOffline,
+      "离线",
+      offlineSeries,
+      countSeries,
+      PALETTE.coral.line,
+      gradientFill(PALETTE.coral),
+      countLabel,
+      xLabels
+    );
+    createDeviceCountTrendChart(
+      idUnactivated,
+      "未激活",
+      unactivatedSeries,
+      countSeries,
+      PALETTE.blue.line,
+      gradientFill(PALETTE.blue),
+      countLabel,
+      xLabels
+    );
   }
 
   function createIpcCountStackChart(id, countSeries, accessSeries, onlineSeries, xLabels) {
@@ -1161,7 +1225,7 @@
         labels: xLabels,
         datasets: [
           areaSet("离线", offlineSeries, PALETTE.coral.line, gradientFill(PALETTE.coral), "origin"),
-          areaSet("未连通", disconnectedSeries, PALETTE.blue.line, gradientFill(PALETTE.blue), "-1"),
+          areaSet("未激活", disconnectedSeries, PALETTE.blue.line, gradientFill(PALETTE.blue), "-1"),
         ],
       },
       options: deviceCountStackOptions(countSeries, yMax, "工控机总数"),
@@ -1171,7 +1235,7 @@
   function renderCharts(charts) {
     var xLabels = getTimeConfig().labels;
     createIpcCountStackChart("chart-ipc-analysis", charts.ipcCountTrend, charts.ipcAccessTrend, charts.ipcOnlineTrend, xLabels);
-    createIssueStackChart("chart-device-analysis", charts.deviceCountTrend, charts.deviceAccessTrend, charts.deviceOnlineTrend, "设备总数", xLabels);
+    createIssueStackChart("chart-device-offline", "chart-device-unactivated", charts.deviceCountTrend, charts.deviceAccessTrend, charts.deviceOnlineTrend, "设备总数", xLabels);
     var storeMax = Math.max.apply(null, charts.pendingAcceptTrend.concat(charts.pendingDeployTrend));
     createLineChart(
       "chart-store-deploy-trend",
@@ -1348,11 +1412,6 @@
     cold: [0.026, 0.049, 0.104, 0.821],
     ac: [0.015, 0.034, 0.079, 0.872],
   };
-
-  function stabilityScopeLabel() {
-    if (currentDeviceType === "all") return "全部设备";
-    return (DEVICE_TYPE_META[currentDeviceType] && DEVICE_TYPE_META[currentDeviceType].label) || "全部设备";
-  }
 
   function stabilityScopeDevices() {
     return STABILITY_DEVICES.filter(function (item) {
@@ -1625,27 +1684,19 @@
     destroyChart(id);
     var stats = deviceGroupStats(kind);
     var offlineSeries = fitCountSeries(offlineBase, stats.offline);
-    var unactivatedSeries = buildUnactivatedSeries(stats.unactivated);
     var totalSeries = offlineSeries.map(function () {
       return stats.total;
     });
-    var stackedMax = 0;
-    for (var i = 0; i < offlineSeries.length; i++) {
-      stackedMax = Math.max(stackedMax, (offlineSeries[i] || 0) + (unactivatedSeries[i] || 0));
-    }
-    var step = integerCountStep(Math.max(1, Math.ceil(stackedMax * 1.08)));
-    var yMax = Math.max(step, Math.ceil((stackedMax * 1.08) / step) * step);
-    chartInstances[id] = new Chart(canvas, {
-      type: "line",
-      data: {
-        labels: getTimeConfig().labels,
-        datasets: [
-          areaSet("离线", offlineSeries, PALETTE.coral.line, gradientFill(PALETTE.coral), "origin"),
-          areaSet("未接入", unactivatedSeries, PALETTE.blue.line, gradientFill(PALETTE.blue), "-1"),
-        ],
-      },
-      options: deviceCountStackOptions(totalSeries, yMax),
-    });
+    createDeviceCountTrendChart(
+      id,
+      "离线",
+      offlineSeries,
+      totalSeries,
+      PALETTE.coral.line,
+      gradientFill(PALETTE.coral),
+      "设备总数",
+      getTimeConfig().labels
+    );
   }
 
   function topoSpecificStore() {
@@ -2047,6 +2098,62 @@
       deviceSelect.addEventListener("change", function () {
         currentDeviceType = deviceSelect.value || "all";
         refreshDashboard();
+      });
+    }
+
+    function jumpOfflineRecords(category, status) {
+      if (window.OpsOfflineRecords && window.OpsOfflineRecords.applyQuery) {
+        window.OpsOfflineRecords.applyQuery({
+          store: "",
+          market: "",
+          objectType: "",
+          category: category,
+          status: status,
+          start: "",
+        });
+      }
+      if (window.BossApp && window.BossApp.switchPage) {
+        window.BossApp.switchPage("ops-offline-records");
+      }
+    }
+
+    function currentIotCategory() {
+      if (currentDeviceType === "all") return "iot";
+      return (DEVICE_TYPE_META[currentDeviceType] && DEVICE_TYPE_META[currentDeviceType].label) || "iot";
+    }
+
+    var ipcOfflineView = $("ops-ipc-offline-view");
+    if (ipcOfflineView) {
+      ipcOfflineView.addEventListener("click", function () {
+        jumpOfflineRecords("工控机", "offline_unactivated");
+      });
+    }
+
+    var deviceOfflineView = $("ops-device-offline-view");
+    if (deviceOfflineView) {
+      deviceOfflineView.addEventListener("click", function () {
+        jumpOfflineRecords(currentIotCategory(), "offline");
+      });
+    }
+
+    var deviceUnactivatedView = $("ops-device-unactivated-view");
+    if (deviceUnactivatedView) {
+      deviceUnactivatedView.addEventListener("click", function () {
+        jumpOfflineRecords(currentIotCategory(), "unactivated");
+      });
+    }
+
+    var wirelessOfflineView = $("ops-wireless-offline-view");
+    if (wirelessOfflineView) {
+      wirelessOfflineView.addEventListener("click", function () {
+        jumpOfflineRecords("冰箱", "offline");
+      });
+    }
+
+    var wiredOfflineView = $("ops-wired-offline-view");
+    if (wiredOfflineView) {
+      wiredOfflineView.addEventListener("click", function () {
+        jumpOfflineRecords("wired", "offline");
       });
     }
 

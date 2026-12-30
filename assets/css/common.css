@@ -971,6 +971,10 @@ table.data-table tbody tr:hover {
   background: #f5222d;
 }
 
+.status-unactivated::before {
+  background: #faad14;
+}
+
 .status-disabled::before {
   background: #8c8c8c;
 }
@@ -1527,6 +1531,24 @@ table.data-table tbody tr:hover {
   color: #666;
 }
 
+.ops-kpi-head {
+  margin: 0 0 12px;
+}
+
+.ops-kpi-head-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+}
+
+.ops-kpi-head-time {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #b0b0b0;
+}
+
 .ops-kpi-row {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -1542,11 +1564,25 @@ table.data-table tbody tr:hover {
   min-height: 96px;
 }
 
+.content-pane[data-page-id="ops-overview"] .ops-kpi-card {
+  overflow: visible;
+}
+
 .ops-kpi-label {
   font-size: 13px;
   font-weight: 600;
   color: #666;
   margin-bottom: 8px;
+}
+
+.content-pane[data-page-id="ops-overview"] .ops-kpi-label,
+.content-pane[data-page-id="ops-overview-plan"] .ops-kpi-label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.content-pane[data-page-id="ops-overview-plan"] .ops-kpi-card {
+  overflow: visible;
 }
 
 .ops-kpi-value {
@@ -1691,6 +1727,33 @@ table.data-table tbody tr:hover {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
+.ops-plan-device-kpis {
+  display: grid;
+  gap: 12px;
+}
+
+.ops-plan-device-kpi-row {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ops-plan-device-kpi-row-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ops-plan-device-kpi-row-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.ops-plan-device-kpis .ops-kpi-card {
+  min-height: 88px;
+}
+
+.ops-plan-device-kpi-row-5 .ops-kpi-value {
+  font-size: 22px;
+}
+
 .ops-plan-mod .ops-kpi-card {
   background: #fff;
   box-shadow: none;
@@ -1723,6 +1786,10 @@ table.data-table tbody tr:hover {
   gap: 8px;
 }
 
+.ops-plan-block-trend .ops-plan-charts + .ops-plan-charts {
+  margin-top: 8px;
+}
+
 .ops-plan-charts:has(.dash-mod.is-hidden) {
   grid-template-columns: 1fr;
 }
@@ -1733,7 +1800,7 @@ table.data-table tbody tr:hover {
 
 .ops-plan-stability-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 12px;
   margin-bottom: 20px;
 }
@@ -1754,6 +1821,20 @@ table.data-table tbody tr:hover {
 
 .ops-engineering-card {
   margin-bottom: 12px;
+}
+
+.content-pane[data-page-id="ops-overview"] .ops-health-table {
+  min-width: 1400px;
+}
+
+.content-pane[data-page-id="ops-overview"] .ops-health-table th,
+.content-pane[data-page-id="ops-overview"] .ops-health-table td {
+  white-space: nowrap;
+}
+
+.content-pane[data-page-id="ops-overview"] .ops-health-table .ops-health-offline {
+  color: #1890ff;
+  font-weight: 700;
 }
 
 .ops-section-title {
@@ -2003,6 +2084,7 @@ table.data-table.dash-mini-table tbody td {
   min-height: 280px;
   min-width: 0;
   max-width: 100%;
+  overflow: visible;
 }
 
 .chart-card-wide {
@@ -2023,8 +2105,101 @@ table.data-table.dash-mini-table tbody td {
   color: #333;
 }
 
+.content-pane[data-page-id="ops-overview"] .chart-card-title {
+  display: inline-flex;
+  align-items: center;
+}
+
+.ops-help-tip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+  border: 1px solid #c0c0c0;
+  border-radius: 50%;
+  color: #999;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: help;
+  flex: 0 0 auto;
+}
+
+.ops-help-tip-bubble {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  transform: translateX(-50%);
+  z-index: 30;
+  min-width: max-content;
+  max-width: 240px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+.ops-help-tip-bubble-multi {
+  left: 0;
+  transform: none;
+  max-width: 320px;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.ops-help-tip-bubble-wide {
+  left: 0;
+  transform: none;
+  max-width: 360px;
+  text-align: left;
+}
+
+.ops-help-tip-bubble-end {
+  left: auto;
+  right: 0;
+}
+
+.ops-help-tip-bubble-wrap {
+  left: 0;
+  transform: none;
+  min-width: 220px;
+  max-width: 280px;
+  white-space: normal;
+  text-align: left;
+}
+
+.ops-help-tip:hover .ops-help-tip-bubble,
+.ops-help-tip:focus .ops-help-tip-bubble {
+  display: block;
+}
+
 .chart-card-meta {
   font-size: 12px;
+  color: #999;
+}
+
+.ops-plan-view-btn {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #bfbfbf;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ops-plan-view-btn:hover {
   color: #999;
 }
 
@@ -2206,6 +2381,10 @@ table.data-table.dash-mini-table tbody td {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .ops-plan-device-kpi-row-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .ops-kpi-row {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -2232,7 +2411,9 @@ table.data-table.dash-mini-table tbody td {
 
   .ops-kpi-row,
   .ops-plan-kpis-3,
-  .ops-plan-kpis-5 {
+  .ops-plan-kpis-5,
+  .ops-plan-device-kpi-row-4,
+  .ops-plan-device-kpi-row-5 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 

@@ -1005,13 +1005,13 @@
     createLineChart(
       "chart-store-deploy-trend",
       [
-        { label: "待部署门店", data: charts.pendingDeployTrend, borderColor: COLORS.orange, backgroundColor: "rgba(250, 140, 22, 0.12)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
-        { label: "待验收门店", data: charts.pendingAcceptTrend, borderColor: COLORS.yellow, backgroundColor: COLORS.yellowFill, fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
-        { label: "已验收门店", data: charts.acceptedTrend, borderColor: COLORS.green, backgroundColor: COLORS.greenFill, fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+        { label: "待部署任务", data: charts.pendingDeployTrend, borderColor: COLORS.orange, backgroundColor: "rgba(250, 140, 22, 0.12)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+        { label: "待验收任务", data: charts.pendingAcceptTrend, borderColor: COLORS.yellow, backgroundColor: COLORS.yellowFill, fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+        { label: "已验收任务", data: charts.acceptedTrend, borderColor: COLORS.green, backgroundColor: COLORS.greenFill, fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
       ],
       0,
       Math.max(1, Math.ceil(storeMax * 1.08)),
-      "家",
+      "个",
       xLabels,
       true
     );
@@ -1020,12 +1020,12 @@
     createLineChart(
       "chart-deferred-accept-trend",
       [
-        { label: "暂缓验收门店", data: charts.deferredAcceptTrend, borderColor: "#8c8c8c", backgroundColor: "rgba(140, 140, 140, 0.15)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
-        { label: "验收不通过门店", data: charts.rejectedAcceptTrend, borderColor: "#f5222d", backgroundColor: "rgba(245, 34, 45, 0.12)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+        { label: "暂缓验收任务", data: charts.deferredAcceptTrend, borderColor: "#8c8c8c", backgroundColor: "rgba(140, 140, 140, 0.15)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+        { label: "验收不通过任务", data: charts.rejectedAcceptTrend, borderColor: "#f5222d", backgroundColor: "rgba(245, 34, 45, 0.12)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
       ],
       0,
       Math.max(1, Math.ceil(exceptionMax * 1.08)),
-      "家",
+      "个",
       xLabels
     );
   }
@@ -1108,8 +1108,6 @@
     ipcCheckCount: [2860, 3010, 2940, 3120, 3050, 2980, 3210],
     ipcCheckIssue: [86, 92, 78, 101, 88, 84, 96],
     ipcCheckRepair: [72, 80, 70, 88, 79, 76, 90],
-    deviceCheckCount: [18200, 19120, 18640, 19880, 19350, 18990, 20110],
-    deviceCheckIssue: [420, 455, 398, 510, 462, 441, 488],
     ratioUnmaintained: [18, 22, 16, 24, 19, 21, 17],
     ratioMismatch: [9, 11, 8, 13, 10, 9, 12],
     wirelessOffline: [4320, 4480, 4210, 4560, 4390, 4280, 4510],
@@ -1159,14 +1157,18 @@
       return currentDeviceType === "all" || row.key === currentDeviceType;
     });
     body.innerHTML = rows.map(function (row) {
-      var linked = Math.max(1, Math.round(row.linked * factor));
-      var should = Math.max(linked, Math.round(row.should * factor));
-      var online = Math.max(1, Math.round(row.online * factor));
-      var accessRate = should ? (linked / should) * 100 : 0;
-      var onlineRate = linked ? (online / linked) * 100 : 0;
-      return "<tr><td>" + row.type + "</td><td>" + formatNum(should) + "</td><td>" + formatPct(accessRate) +
-        "%</td><td>" + formatPct(onlineRate) + "%</td><td>" + formatPct(row.acceptedRate) +
-        "%</td><td>" + formatPct(row.acceptedOnlineRate) + "%</td><td>" + formatPct(row.unacceptedOnlineRate) + "%</td></tr>";
+      var deployed = Math.max(1, Math.round(row.should * factor));
+      var accepted = Math.max(0, Math.min(deployed, Math.round(deployed * row.acceptedRate / 100)));
+      var unaccepted = Math.max(0, deployed - accepted);
+      var acceptedOnline = Math.max(0, Math.min(accepted, Math.round(accepted * row.acceptedOnlineRate / 100)));
+      var unacceptedOnline = Math.max(0, Math.min(unaccepted, Math.round(unaccepted * row.unacceptedOnlineRate / 100)));
+      var online = acceptedOnline + unacceptedOnline;
+      var offline = Math.max(0, deployed - online);
+      return "<tr><td>" + row.type + "</td><td>" + formatNum(deployed) + "</td><td>" + formatNum(online) +
+        "</td><td class=\"ops-health-offline\">" + formatNum(offline) +
+        "</td><td>" + formatNum(accepted) + "</td><td>" + formatPct(row.acceptedRate) +
+        "%</td><td>" + formatNum(acceptedOnline) + "</td><td>" + formatPct(row.acceptedOnlineRate) +
+        "%</td><td>" + formatNum(unacceptedOnline) + "</td><td>" + formatPct(row.unacceptedOnlineRate) + "%</td></tr>";
     }).join("");
   }
 
@@ -1237,10 +1239,6 @@
       Object.assign({ label: "问题数量", data: scaleExtraSeries(EXTRA_SERIES.ipcCheckIssue, false), yAxisID: "y1", borderColor: COLORS.orange, backgroundColor: "rgba(250, 140, 22, 0.12)" }, line),
       Object.assign({ label: "自检修复", data: scaleExtraSeries(EXTRA_SERIES.ipcCheckRepair, false), yAxisID: "y1", borderColor: COLORS.green, backgroundColor: COLORS.greenFill }, line),
     ], "自检", "问题 / 修复");
-    renderSplitChart("ops-chart-device-check", [
-      Object.assign({ label: "设备数量", data: scaleExtraSeries(EXTRA_SERIES.deviceCheckCount, true), yAxisID: "y", borderColor: COLORS.blue, backgroundColor: COLORS.blueFill }, line),
-      Object.assign({ label: "离线数量", data: scaleExtraSeries(EXTRA_SERIES.deviceCheckIssue, true), yAxisID: "y1", borderColor: COLORS.orange, backgroundColor: "rgba(250, 140, 22, 0.12)" }, line),
-    ], "设备", "离线数量");
     var ratio = document.getElementById("ops-chart-ratio");
     if (ratio) {
       destroyChart("ops-chart-ratio");

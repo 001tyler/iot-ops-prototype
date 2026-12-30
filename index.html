@@ -253,59 +253,62 @@
 
             <div id="ops-topo" class="ops-topo" hidden></div>
 
+            <div class="ops-kpi-head">
+              <h3 class="ops-kpi-head-title">实时数据<span class="ops-kpi-head-time">（截至 2026.12.29 11:11）</span></h3>
+            </div>
             <div class="ops-kpi-row">
               <div class="ops-kpi-card">
-                <div class="ops-kpi-label">工控机数量</div>
+                <div class="ops-kpi-label">工控机数量<span class="ops-help-tip" tabindex="0" aria-label="所有已在IOT平台建档的门店均会初始化1台工控机，此处工控机数量等于门店数量">?<span class="ops-help-tip-bubble ops-help-tip-bubble-wrap">所有已在IOT平台建档的门店均会初始化1台工控机，此处工控机数量等于门店数量</span></span></div>
                 <div class="ops-kpi-value" id="ops-kpi-ipc-count">3,842</div>
                 <div class="ops-kpi-sub" id="ops-kpi-ipc-count-sub"></div>
               </div>
               <div class="ops-kpi-card">
-                <div class="ops-kpi-label">工控机接入率</div>
+                <div class="ops-kpi-label">工控机接入率<span class="ops-help-tip" tabindex="0" aria-label="工控机接入率=已上报过数据的工控机数量/工控机数量">?<span class="ops-help-tip-bubble ops-help-tip-bubble-wide">工控机接入率=已上报过数据的工控机数量/工控机数量</span></span></div>
                 <div class="ops-kpi-value" id="ops-kpi-ipc-access">96.8<span class="ops-kpi-unit">%</span></div>
                 <div class="ops-kpi-sub" id="ops-kpi-ipc-access-sub">较昨日 <span class="ops-trend-up">+0.3%</span></div>
               </div>
               <div class="ops-kpi-card">
-                <div class="ops-kpi-label">工控机在线率</div>
+                <div class="ops-kpi-label">工控机在线率<span class="ops-help-tip" tabindex="0" aria-label="当前在线工控机数量/已接入工控机数量">?<span class="ops-help-tip-bubble ops-help-tip-bubble-wide">当前在线工控机数量/已接入工控机数量</span></span></div>
                 <div class="ops-kpi-value" id="ops-kpi-ipc-online">94.2<span class="ops-kpi-unit">%</span></div>
                 <div class="ops-kpi-sub" id="ops-kpi-ipc-online-sub">较昨日 <span class="ops-trend-down">-0.5%</span></div>
               </div>
               <div class="ops-kpi-card">
-                <div class="ops-kpi-label">设备数量</div>
+                <div class="ops-kpi-label">设备数量<span class="ops-help-tip" tabindex="0" aria-label="已存在贴码数据中且非报废设备数量">?<span class="ops-help-tip-bubble ops-help-tip-bubble-wide ops-help-tip-bubble-end">已存在贴码数据中且非报废设备数量</span></span></div>
                 <div class="ops-kpi-value" id="ops-kpi-device-count">128,560</div>
                 <div class="ops-kpi-sub" id="ops-kpi-device-count-sub"></div>
               </div>
               <div class="ops-kpi-card">
-                <div class="ops-kpi-label">设备接入率</div>
+                <div class="ops-kpi-label">设备接入率<span class="ops-help-tip" tabindex="0" aria-label="设备接入率=已上报过数据的设备总数/设备数量">?<span class="ops-help-tip-bubble ops-help-tip-bubble-wide ops-help-tip-bubble-end">设备接入率=已上报过数据的设备总数/设备数量</span></span></div>
                 <div class="ops-kpi-value" id="ops-kpi-device-access">91.5<span class="ops-kpi-unit">%</span></div>
                 <div class="ops-kpi-sub" id="ops-kpi-device-access-sub">较昨日 <span class="ops-trend-up">+0.2%</span></div>
               </div>
               <div class="ops-kpi-card">
-                <div class="ops-kpi-label">设备在线率</div>
+                <div class="ops-kpi-label">设备在线率<span class="ops-help-tip" tabindex="0" aria-label="设备在线率=当前在线设备/已接入设备数量">?<span class="ops-help-tip-bubble ops-help-tip-bubble-wide ops-help-tip-bubble-end">设备在线率=当前在线设备/已接入设备数量</span></span></div>
                 <div class="ops-kpi-value" id="ops-kpi-device-online">88.3<span class="ops-kpi-unit">%</span></div>
                 <div class="ops-kpi-sub" id="ops-kpi-device-online-sub">较昨日 <span class="ops-trend-up">+0.1%</span></div>
               </div>
               <div class="ops-kpi-card">
-                <div class="ops-kpi-label" id="ops-kpi-store-pending-label">待部署门店</div>
+                <div class="ops-kpi-label" id="ops-kpi-store-pending-label">待部署任务</div>
                 <div class="ops-kpi-value" id="ops-kpi-store-pending">412</div>
                 <div class="ops-kpi-sub" id="ops-kpi-store-pending-sub"></div>
               </div>
               <div class="ops-kpi-card">
-                <div class="ops-kpi-label" id="ops-kpi-store-accepting-label">待验收门店</div>
+                <div class="ops-kpi-label" id="ops-kpi-store-accepting-label">待验收任务</div>
                 <div class="ops-kpi-value" id="ops-kpi-store-accepting">856</div>
                 <div class="ops-kpi-sub" id="ops-kpi-store-accepting-sub"></div>
               </div>
               <div class="ops-kpi-card">
-                <div class="ops-kpi-label" id="ops-kpi-store-deferred-label">暂缓验收门店</div>
+                <div class="ops-kpi-label" id="ops-kpi-store-deferred-label">暂缓验收任务</div>
                 <div class="ops-kpi-value" id="ops-kpi-store-deferred">186</div>
                 <div class="ops-kpi-sub" id="ops-kpi-store-deferred-sub"></div>
               </div>
               <div class="ops-kpi-card">
-                <div class="ops-kpi-label" id="ops-kpi-store-rejected-label">验收不通过门店</div>
+                <div class="ops-kpi-label" id="ops-kpi-store-rejected-label">验收不通过任务</div>
                 <div class="ops-kpi-value" id="ops-kpi-store-rejected">64</div>
                 <div class="ops-kpi-sub" id="ops-kpi-store-rejected-sub"></div>
               </div>
               <div class="ops-kpi-card">
-                <div class="ops-kpi-label" id="ops-kpi-store-accepted-label">已验收门店</div>
+                <div class="ops-kpi-label" id="ops-kpi-store-accepted-label">已验收任务</div>
                 <div class="ops-kpi-value" id="ops-kpi-store-accepted">5,946</div>
                 <div class="ops-kpi-sub" id="ops-kpi-store-accepted-sub"></div>
               </div>
@@ -314,35 +317,49 @@
             <div class="ops-charts-grid dash-charts-grid">
               <div class="chart-card">
                 <div class="chart-card-head">
-                  <h3 class="chart-card-title">工控机趋势分析</h3>
+                  <h3 class="chart-card-title">工控机趋势分析<span class="ops-help-tip" tabindex="0" aria-label="工控机数量=IOT系统总门店数；接入率=已上报工控机数量/工控机数量；在线率=在线工控机数量/已接入工控机数量">?<span class="ops-help-tip-bubble ops-help-tip-bubble-multi">工控机数量=IOT系统总门店数<br>接入率=已上报工控机数量/工控机数量<br>在线率=在线工控机数量/已接入工控机数量</span></span></h3>
                   <span class="chart-card-meta ops-chart-meta-trend">本周</span>
                 </div>
                 <div class="chart-card-body"><canvas id="chart-ipc-analysis" height="120"></canvas></div>
               </div>
+              <div class="chart-card dash-mod" data-dash-mod="trend-ipc-check">
+                <div class="chart-card-head">
+                  <h3 class="chart-card-title">工控机自检及修复趋势</h3>
+                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                </div>
+                <div class="chart-card-body"><canvas id="ops-chart-ipc-check" height="120"></canvas></div>
+              </div>
               <div class="chart-card">
                 <div class="chart-card-head">
-                  <h3 class="chart-card-title">设备趋势分析</h3>
+                  <h3 class="chart-card-title">设备趋势分析<span class="ops-help-tip" tabindex="0" aria-label="设备数量=贴码设备数量-报废设备数量；接入率=已上报设备数量/设备数量；在线率=在线设备数量/已接入数量">?<span class="ops-help-tip-bubble ops-help-tip-bubble-multi">设备数量=贴码设备数量-报废设备数量<br>接入率=已上报设备数量/设备数量<br>在线率=在线设备数量/已接入数量</span></span></h3>
                   <span class="chart-card-meta ops-chart-meta-trend">本周</span>
                 </div>
                 <div class="chart-card-body"><canvas id="chart-device-analysis" height="120"></canvas></div>
               </div>
               <div class="chart-card">
                 <div class="chart-card-head">
-                  <h3 class="chart-card-title">设备类型接入趋势</h3>
+                  <h3 class="chart-card-title">设备类型接入趋势<span class="ops-help-tip" tabindex="0" aria-label="设备类型接入率=已上报设备数/该类型贴码设备总数">?<span class="ops-help-tip-bubble ops-help-tip-bubble-wide ops-help-tip-bubble-end">设备类型接入率=已上报设备数/该类型贴码设备总数</span></span></h3>
                   <span class="chart-card-meta ops-chart-meta-trend">本周</span>
                 </div>
                 <div class="chart-card-body"><canvas id="chart-type-access-trend" height="120"></canvas></div>
               </div>
               <div class="chart-card">
                 <div class="chart-card-head">
-                  <h3 class="chart-card-title">设备类型在线趋势</h3>
+                  <h3 class="chart-card-title">设备类型在线趋势<span class="ops-help-tip" tabindex="0" aria-label="设备类型在线趋势=类型在线设备数/类型已接入总数">?<span class="ops-help-tip-bubble ops-help-tip-bubble-wide">设备类型在线趋势=类型在线设备数/类型已接入总数</span></span></h3>
                   <span class="chart-card-meta ops-chart-meta-trend">本周</span>
                 </div>
                 <div class="chart-card-body"><canvas id="chart-type-online-trend" height="120"></canvas></div>
               </div>
+              <div class="chart-card dash-mod" data-dash-mod="trend-offline-type">
+                <div class="chart-card-head">
+                  <h3 class="chart-card-title">离线设备类型趋势</h3>
+                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                </div>
+                <div class="chart-card-body"><canvas id="ops-chart-offline-type" height="120"></canvas></div>
+              </div>
               <div class="chart-card">
                 <div class="chart-card-head">
-                  <h3 class="chart-card-title">门店部署趋势</h3>
+                  <h3 class="chart-card-title">任务部署趋势</h3>
                   <span class="chart-card-meta ops-chart-meta-trend">本周</span>
                 </div>
                 <div class="chart-card-body"><canvas id="chart-store-deploy-trend" height="120"></canvas></div>
@@ -359,10 +376,10 @@
             <div class="dash-mod table-card ops-engineering-card" data-dash-mod="category">
               <div class="ops-section-title">设备健康度</div>
               <div class="table-scroll">
-                <table class="data-table">
+                <table class="data-table ops-health-table">
                   <thead>
                     <tr>
-                      <th>设备类型</th><th>设备总数</th><th>接入率</th><th>在线率</th><th>已完成验收率</th><th>已验收在线率</th><th>未验收在线率</th>
+                      <th>设备类型</th><th>部署设备数量</th><th>在线设备数量</th><th>设备离线数量</th><th>验收设备数量</th><th>验收设备比例</th><th>验收设备在线数</th><th>验收设备在线比例</th><th>未验收设备在线数量</th><th>未验收设备在线比例</th>
                     </tr>
                   </thead>
                   <tbody id="ops-health-body"></tbody>
@@ -390,13 +407,13 @@
             <div class="dash-stable">
               <div class="ops-section-title">IoT 在线设备稳定度</div>
               <div class="dash-stable-body">
-                <div class="dash-stable-subtitle" data-device="meter water">水电表在线稳定性</div>
+                <div class="dash-stable-subtitle" data-device="meter water">水电表收数完整性</div>
                 <div class="dash-mini-grid" data-device="meter water">
                   <div class="dash-mini-card" data-device="meter">
                     <div class="dash-mini-title">电表1分钟收数完整率分段统计</div>
                     <table class="data-table dash-mini-table">
                       <thead>
-                        <tr><th>1分钟收数率分段</th><th>门店数量<span>总门店数 6608</span></th><th>占比%</th></tr>
+                        <tr><th>1分钟收数率分段</th><th>设备数量<span>总设备数 6608</span></th><th>占比%</th></tr>
                       </thead>
                       <tbody>
                         <tr><td>[0,75)</td><td>113</td><td>1.7</td></tr>
@@ -412,7 +429,7 @@
                     <div class="dash-mini-title">水表1分钟收数完整分段统计</div>
                     <table class="data-table dash-mini-table">
                       <thead>
-                        <tr><th>1分钟收数率分段</th><th>门店数量<span>总门店数 6608</span></th><th>占比%</th></tr>
+                        <tr><th>1分钟收数率分段</th><th>设备数量<span>总设备数 6608</span></th><th>占比%</th></tr>
                       </thead>
                       <tbody>
                         <tr><td>[0,95)</td><td>144</td><td>2.2</td></tr>
@@ -429,7 +446,7 @@
                   <div class="dash-mini-card" data-device="cold">
                     <div class="dash-mini-title">冷库内机</div>
                     <table class="data-table dash-mini-table">
-                      <thead><tr><th>10分钟收数率分段</th><th>门店数量<span>总门店数 4940</span></th><th>占比%</th></tr></thead>
+                      <thead><tr><th>10分钟收数率分段</th><th>设备数量<span>总设备数 4940</span></th><th>占比%</th></tr></thead>
                       <tbody>
                         <tr><td>[0,75)</td><td>161</td><td>3.0</td></tr>
                         <tr><td>[75,85)</td><td>100</td><td>1.8</td></tr>
@@ -443,7 +460,7 @@
                   <div class="dash-mini-card" data-device="cold">
                     <div class="dash-mini-title">冷库外机</div>
                     <table class="data-table dash-mini-table">
-                      <thead><tr><th>10分钟收数率分段</th><th>门店数量<span>总门店数 2567</span></th><th>占比%</th></tr></thead>
+                      <thead><tr><th>10分钟收数率分段</th><th>设备数量<span>总设备数 2567</span></th><th>占比%</th></tr></thead>
                       <tbody>
                         <tr><td>[0,75)</td><td>55</td><td>2.0</td></tr>
                         <tr><td>[75,85)</td><td>32</td><td>1.2</td></tr>
@@ -457,7 +474,7 @@
                   <div class="dash-mini-card" data-device="fridge">
                     <div class="dash-mini-title">单温冰箱</div>
                     <table class="data-table dash-mini-table">
-                      <thead><tr><th>10分钟收数率分段</th><th>门店数量<span>总门店数 5076</span></th><th>占比%</th></tr></thead>
+                      <thead><tr><th>10分钟收数率分段</th><th>设备数量<span>总设备数 5076</span></th><th>占比%</th></tr></thead>
                       <tbody>
                         <tr><td>[0,75)</td><td>877</td><td>15.5</td></tr>
                         <tr><td>[75,85)</td><td>454</td><td>8.0</td></tr>
@@ -471,7 +488,7 @@
                   <div class="dash-mini-card" data-device="fridge">
                     <div class="dash-mini-title">双温冰箱</div>
                     <table class="data-table dash-mini-table">
-                      <thead><tr><th>10分钟收数率分段</th><th>门店数量<span>总门店数 255</span></th><th>占比%</th></tr></thead>
+                      <thead><tr><th>10分钟收数率分段</th><th>设备数量<span>总设备数 255</span></th><th>占比%</th></tr></thead>
                       <tbody>
                         <tr><td>[0,75)</td><td>18</td><td>8.7</td></tr>
                         <tr><td>[75,85)</td><td>2</td><td>1.0</td></tr>
@@ -485,7 +502,7 @@
                   <div class="dash-mini-card" data-device="ac">
                     <div class="dash-mini-title">空调内机</div>
                     <table class="data-table dash-mini-table">
-                      <thead><tr><th>10分钟收数率分段</th><th>门店数量<span>总门店数 3367</span></th><th>占比%</th></tr></thead>
+                      <thead><tr><th>10分钟收数率分段</th><th>设备数量<span>总设备数 3367</span></th><th>占比%</th></tr></thead>
                       <tbody>
                         <tr><td>[0,75)</td><td>250</td><td>7.0</td></tr>
                         <tr><td>[75,85)</td><td>199</td><td>5.6</td></tr>
@@ -499,7 +516,7 @@
                   <div class="dash-mini-card" data-device="ac">
                     <div class="dash-mini-title">空调外机</div>
                     <table class="data-table dash-mini-table">
-                      <thead><tr><th>10分钟收数率分段</th><th>门店数量<span>总门店数 3367</span></th><th>占比%</th></tr></thead>
+                      <thead><tr><th>10分钟收数率分段</th><th>设备数量<span>总设备数 3367</span></th><th>占比%</th></tr></thead>
                       <tbody>
                         <tr><td>[0,75)</td><td>247</td><td>6.9</td></tr>
                         <tr><td>[75,85)</td><td>197</td><td>5.5</td></tr>
@@ -515,28 +532,7 @@
             </div>
 
             <div class="ops-charts-grid dash-charts-grid">
-              <div class="chart-card dash-mod" data-dash-mod="trend-ipc-check">
-                <div class="chart-card-head">
-                  <h3 class="chart-card-title">工控机自检及修复趋势</h3>
-                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
-                </div>
-                <div class="chart-card-body"><canvas id="ops-chart-ipc-check" height="120"></canvas></div>
-              </div>
-              <div class="chart-card dash-mod" data-dash-mod="trend-device-check">
-                <div class="chart-card-head">
-                  <h3 class="chart-card-title">设备离线趋势</h3>
-                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
-                </div>
-                <div class="chart-card-body"><canvas id="ops-chart-device-check" height="120"></canvas></div>
-              </div>
-              <div class="chart-card dash-mod" data-dash-mod="trend-offline-type">
-                <div class="chart-card-head">
-                  <h3 class="chart-card-title">离线设备类型趋势</h3>
-                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
-                </div>
-                <div class="chart-card-body"><canvas id="ops-chart-offline-type" height="120"></canvas></div>
-              </div>
-              <div class="chart-card dash-mod" data-dash-mod="trend-ratio">
+              <div class="chart-card dash-mod chart-card-wide" data-dash-mod="trend-ratio">
                 <div class="chart-card-head">
                   <h3 class="chart-card-title">倍率异常趋势</h3>
                   <span class="chart-card-meta ops-chart-meta-trend">本周</span>
@@ -632,12 +628,12 @@
                         <div class="ops-kpi-sub" id="plan-ops-kpi-ipc-count-sub"></div>
                       </div>
                       <div class="ops-kpi-card">
-                        <div class="ops-kpi-label">工控机接入率</div>
+                        <div class="ops-kpi-label">工控机接入率<span class="ops-help-tip" tabindex="0" aria-label="接入率=已上报数/工控机总数（工控机总数即为门店总数）">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wrap">接入率=已上报数/工控机总数（工控机总数即为门店总数）</span></span></div>
                         <div class="ops-kpi-value" id="plan-ops-kpi-ipc-access">96.8<span class="ops-kpi-unit">%</span></div>
                         <div class="ops-kpi-sub" id="plan-ops-kpi-ipc-access-sub">较昨日 <span class="ops-trend-up">+0.3%</span></div>
                       </div>
                       <div class="ops-kpi-card">
-                        <div class="ops-kpi-label">工控机在线率</div>
+                        <div class="ops-kpi-label">工控机在线率<span class="ops-help-tip" tabindex="0" aria-label="在线率=当前在线数/已接入数">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wide ops-help-tip-bubble-end">在线率=当前在线数/已接入数</span></span></div>
                         <div class="ops-kpi-value" id="plan-ops-kpi-ipc-online">94.2<span class="ops-kpi-unit">%</span></div>
                         <div class="ops-kpi-sub" id="plan-ops-kpi-ipc-online-sub">较昨日 <span class="ops-trend-down">-0.5%</span></div>
                       </div>
@@ -647,15 +643,14 @@
                     <div class="ops-plan-charts">
                       <div class="chart-card ops-plan-chart">
                         <div class="chart-card-head">
-                          <h3 class="chart-card-title">工控机离线与未连通</h3>
-                          <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                          <h3 class="chart-card-title">工控机离线与未激活</h3>
+                          <button type="button" class="ops-plan-view-btn" id="plan-ops-ipc-offline-view">查看</button>
                         </div>
                         <div class="chart-card-body"><canvas id="plan-chart-ipc-analysis" height="120"></canvas></div>
                       </div>
                       <div class="chart-card ops-plan-chart">
                         <div class="chart-card-head">
                           <h3 class="chart-card-title">工控机自检与修复</h3>
-                          <span class="chart-card-meta ops-chart-meta-trend">本周</span>
                         </div>
                         <div class="chart-card-body"><canvas id="plan-ops-chart-ipc-check" height="120"></canvas></div>
                       </div>
@@ -674,46 +669,99 @@
                       <span class="ops-plan-block-title">核心指标</span>
                       <span class="ops-plan-block-meta">实时</span>
                     </div>
-                    <div class="ops-plan-kpis ops-plan-kpis-3">
-                      <div class="ops-kpi-card">
-                        <div class="ops-kpi-label">已接入 / 设备总数</div>
-                        <div class="ops-kpi-value ops-kpi-ratio" id="plan-ops-kpi-device-count">117,632/128,560</div>
-                        <div class="ops-kpi-sub" id="plan-ops-kpi-device-count-sub"></div>
+                    <div class="ops-plan-device-kpis">
+                      <div class="ops-plan-device-kpi-row ops-plan-device-kpi-row-5">
+                        <div class="ops-kpi-card">
+                          <div class="ops-kpi-label">IOT设备总数<span class="ops-help-tip" tabindex="0" aria-label="设备总数=贴码设备数-报废数">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wide">设备总数=贴码设备数-报废数</span></span></div>
+                          <div class="ops-kpi-value" id="plan-ops-kpi-device-total">128,560</div>
+                          <div class="ops-kpi-sub" id="plan-ops-kpi-device-total-sub"></div>
+                        </div>
+                        <div class="ops-kpi-card">
+                          <div class="ops-kpi-label">已接入数量<span class="ops-help-tip" tabindex="0" aria-label="已上报数据的设备数量">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wide">已上报数据的设备数量</span></span></div>
+                          <div class="ops-kpi-value" id="plan-ops-kpi-device-accessed">117,632</div>
+                        </div>
+                        <div class="ops-kpi-card">
+                          <div class="ops-kpi-label">接入率<span class="ops-help-tip" tabindex="0" aria-label="接入率=已接入数量/设备总数">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wrap">接入率=已接入数量/设备总数</span></span></div>
+                          <div class="ops-kpi-value" id="plan-ops-kpi-device-access-rate">91.5<span class="ops-kpi-unit">%</span></div>
+                        </div>
+                        <div class="ops-kpi-card">
+                          <div class="ops-kpi-label">已接入在线率<span class="ops-help-tip" tabindex="0" aria-label="已接入在线率=已接入且在线数量/已接入数量">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wrap">已接入在线率=已接入且在线数量/已接入数量</span></span></div>
+                          <div class="ops-kpi-value" id="plan-ops-kpi-device-accessed-online">88.3<span class="ops-kpi-unit">%</span></div>
+                        </div>
+                        <div class="ops-kpi-card">
+                          <div class="ops-kpi-label">未接入数量<span class="ops-help-tip" tabindex="0" aria-label="未接入数量=贴码数量-报废数量-已接入数量">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wrap ops-help-tip-bubble-end">未接入数量=贴码数量-报废数量-已接入数量</span></span></div>
+                          <div class="ops-kpi-value" id="plan-ops-kpi-device-unaccessed">10,928</div>
+                        </div>
                       </div>
-                      <div class="ops-kpi-card">
-                        <div class="ops-kpi-label">设备接入率</div>
-                        <div class="ops-kpi-value" id="plan-ops-kpi-device-access">91.5<span class="ops-kpi-unit">%</span></div>
-                        <div class="ops-kpi-sub" id="plan-ops-kpi-device-access-sub">较昨日 <span class="ops-trend-up">+0.2%</span></div>
-                      </div>
-                      <div class="ops-kpi-card">
-                        <div class="ops-kpi-label">设备在线率</div>
-                        <div class="ops-kpi-value" id="plan-ops-kpi-device-online">88.3<span class="ops-kpi-unit">%</span></div>
-                        <div class="ops-kpi-sub" id="plan-ops-kpi-device-online-sub">较昨日 <span class="ops-trend-up">+0.1%</span></div>
+                      <div class="ops-plan-device-kpi-row ops-plan-device-kpi-row-5">
+                        <div class="ops-kpi-card">
+                          <div class="ops-kpi-label">已验收数量</div>
+                          <div class="ops-kpi-value" id="plan-ops-kpi-device-accepted">99,726</div>
+                        </div>
+                        <div class="ops-kpi-card">
+                          <div class="ops-kpi-label">已完成验收率<span class="ops-help-tip" tabindex="0" aria-label="已完成验收率=已完成验收数量/设备总数">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wrap">已完成验收率=已完成验收数量/设备总数</span></span></div>
+                          <div class="ops-kpi-value" id="plan-ops-kpi-device-accepted-rate">77.6<span class="ops-kpi-unit">%</span></div>
+                        </div>
+                        <div class="ops-kpi-card">
+                          <div class="ops-kpi-label">已验收在线率<span class="ops-help-tip" tabindex="0" aria-label="已验收且当前在线设备数/当前在线设备数">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wrap">已验收且当前在线设备数/当前在线设备数</span></span></div>
+                          <div class="ops-kpi-value" id="plan-ops-kpi-device-accepted-online">96.2<span class="ops-kpi-unit">%</span></div>
+                        </div>
+                        <div class="ops-kpi-card">
+                          <div class="ops-kpi-label">未验收数量</div>
+                          <div class="ops-kpi-value" id="plan-ops-kpi-device-unaccepted">28,834</div>
+                        </div>
+                        <div class="ops-kpi-card">
+                          <div class="ops-kpi-label">未验收在线率<span class="ops-help-tip" tabindex="0" aria-label="未验收在线率=未验收且在线数量/当前在线设备数">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wrap ops-help-tip-bubble-end">未验收在线率=未验收且在线数量/当前在线设备数</span></span></div>
+                          <div class="ops-kpi-value" id="plan-ops-kpi-device-unaccepted-online">85.4<span class="ops-kpi-unit">%</span></div>
+                        </div>
                       </div>
                     </div>
                   </div>
                   <div class="ops-plan-block ops-plan-block-trend">
-                    <div class="chart-card ops-plan-chart">
-                      <div class="chart-card-head">
-                        <h3 class="chart-card-title">设备离线与未接入</h3>
-                        <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                    <div class="ops-plan-charts">
+                      <div class="chart-card ops-plan-chart">
+                        <div class="chart-card-head">
+                          <h3 class="chart-card-title">设备离线趋势</h3>
+                          <button type="button" class="ops-plan-view-btn" id="plan-ops-device-offline-view">查看</button>
+                        </div>
+                        <div class="chart-card-body"><canvas id="plan-chart-device-offline" height="120"></canvas></div>
                       </div>
-                      <div class="chart-card-body"><canvas id="plan-chart-device-analysis" height="120"></canvas></div>
+                      <div class="chart-card ops-plan-chart">
+                        <div class="chart-card-head">
+                          <h3 class="chart-card-title">未激活设备趋势</h3>
+                          <button type="button" class="ops-plan-view-btn" id="plan-ops-device-unactivated-view">查看</button>
+                        </div>
+                        <div class="chart-card-body"><canvas id="plan-chart-device-unactivated" height="120"></canvas></div>
+                      </div>
                     </div>
                     <div class="ops-plan-charts">
                       <div class="chart-card ops-plan-chart dash-mod" data-dash-mod="trend-wireless">
                         <div class="chart-card-head">
-                          <h3 class="chart-card-title">无线设备离线与未接入</h3>
-                          <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                          <h3 class="chart-card-title">无线设备离线</h3>
+                          <button type="button" class="ops-plan-view-btn" id="plan-ops-wireless-offline-view">查看</button>
                         </div>
                         <div class="chart-card-body"><canvas id="plan-ops-chart-wireless" height="120"></canvas></div>
                       </div>
                       <div class="chart-card ops-plan-chart dash-mod" data-dash-mod="trend-wired">
                         <div class="chart-card-head">
-                          <h3 class="chart-card-title">有线设备离线与未接入</h3>
-                          <span class="chart-card-meta ops-chart-meta-trend">本周</span>
+                          <h3 class="chart-card-title">有线设备离线</h3>
+                          <button type="button" class="ops-plan-view-btn" id="plan-ops-wired-offline-view">查看</button>
                         </div>
                         <div class="chart-card-body"><canvas id="plan-ops-chart-wired" height="120"></canvas></div>
+                      </div>
+                    </div>
+                    <div class="ops-plan-charts">
+                      <div class="chart-card ops-plan-chart dash-mod" data-dash-mod="stability-trend">
+                        <div class="chart-card-head">
+                          <h3 class="chart-card-title">设备在线率分布</h3>
+                        </div>
+                        <div class="chart-card-body"><canvas id="plan-ops-chart-stability" height="120"></canvas></div>
+                      </div>
+                      <div class="chart-card ops-plan-chart dash-mod" data-dash-mod="trend-ratio">
+                        <div class="chart-card-head">
+                          <h3 class="chart-card-title">倍率异常分析</h3>
+                        </div>
+                        <div class="chart-card-body"><canvas id="plan-ops-chart-ratio" height="120"></canvas></div>
                       </div>
                     </div>
                   </div>
@@ -764,42 +812,17 @@
                     <div class="chart-card ops-plan-chart">
                       <div class="chart-card-head">
                         <h3 class="chart-card-title">待部署与待验收任务</h3>
-                        <span class="chart-card-meta ops-chart-meta-trend">本周</span>
                       </div>
                       <div class="chart-card-body"><canvas id="plan-chart-store-deploy-trend" height="120"></canvas></div>
                     </div>
                     <div class="chart-card ops-plan-chart">
                       <div class="chart-card-head">
                         <h3 class="chart-card-title">验收异常任务</h3>
-                        <span class="chart-card-meta ops-chart-meta-trend">本周</span>
                       </div>
                       <div class="chart-card-body"><canvas id="plan-chart-deferred-accept-trend" height="120"></canvas></div>
                     </div>
                   </div>
                 </div>
-              </div>
-            </div>
-
-            <div class="ops-plan-stability-row">
-              <div class="dash-mod chart-card" data-dash-mod="stability-trend">
-                <div class="chart-card-head">
-                  <div class="ops-plan-title-row">
-                    <h3 class="chart-card-title">设备在线率分布</h3>
-                    <span class="ops-mod-tag ops-mod-tag-device">设备</span>
-                  </div>
-                  <span class="chart-card-meta" id="plan-ops-stability-device-meta">全部设备 · 本周</span>
-                </div>
-                <div class="chart-card-body"><canvas id="plan-ops-chart-stability" height="120"></canvas></div>
-              </div>
-              <div class="chart-card dash-mod" data-dash-mod="trend-ratio">
-                <div class="chart-card-head">
-                  <div class="ops-plan-title-row">
-                    <h3 class="chart-card-title">倍率异常次数</h3>
-                    <span class="ops-mod-tag ops-mod-tag-device">设备</span>
-                  </div>
-                  <span class="chart-card-meta ops-chart-meta-trend">本周</span>
-                </div>
-                <div class="chart-card-body"><canvas id="plan-ops-chart-ratio" height="120"></canvas></div>
               </div>
             </div>
           </div>
@@ -838,6 +861,8 @@
                   <label for="filter-offline-cat">品类</label>
                   <select id="filter-offline-cat">
                     <option value="">全部</option>
+                    <option value="iot">IOT设备</option>
+                    <option value="wired">有线设备</option>
                     <option value="水表">水表</option>
                     <option value="电表">电表</option>
                     <option value="冰箱">冰箱</option>
@@ -853,6 +878,8 @@
                     <option value="">请选择</option>
                     <option value="online">在线</option>
                     <option value="offline">离线</option>
+                    <option value="unactivated">未激活</option>
+                    <option value="offline_unactivated">离线/未激活</option>
                   </select>
                 </div>
                 <div class="filter-item">

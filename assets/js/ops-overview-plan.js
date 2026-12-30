@@ -73,23 +73,23 @@
   };
 
   var PALETTE = {
-    blue: { line: "#2993E5", top: "rgba(105, 180, 240, 0.80)", bottom: "rgba(41, 147, 229, 0.60)" },
-    sky: { line: "#52D2EC", top: "rgba(130, 220, 240, 0.80)", bottom: "rgba(82, 210, 236, 0.58)" },
-    teal: { line: "#0CCAB9", top: "rgba(90, 220, 208, 0.80)", bottom: "rgba(12, 202, 185, 0.58)" },
-    green: { line: "#0CCAB9", top: "rgba(90, 220, 208, 0.80)", bottom: "rgba(12, 202, 185, 0.58)" },
-    orange: { line: "#FFA634", top: "rgba(255, 196, 120, 0.82)", bottom: "rgba(255, 166, 52, 0.60)" },
-    coral: { line: "#F7656B", top: "rgba(250, 150, 154, 0.82)", bottom: "rgba(247, 101, 107, 0.60)" },
-    purple: { line: "#7B79F1", top: "rgba(168, 166, 246, 0.80)", bottom: "rgba(123, 121, 241, 0.58)" },
-    gray: { line: "#9A9A9A", top: "rgba(213, 213, 213, 0.78)", bottom: "rgba(154, 154, 154, 0.56)" },
+    blue: { line: "#FFC72C", top: "rgba(255, 214, 90, 0.58)", bottom: "rgba(255, 199, 44, 0.22)" },
+    sky: { line: "#FFD666", top: "rgba(255, 224, 138, 0.55)", bottom: "rgba(255, 214, 102, 0.20)" },
+    teal: { line: "#F0B429", top: "rgba(255, 208, 96, 0.55)", bottom: "rgba(240, 180, 41, 0.20)" },
+    green: { line: "#F0B429", top: "rgba(255, 208, 96, 0.55)", bottom: "rgba(240, 180, 41, 0.20)" },
+    orange: { line: "#FFB347", top: "rgba(255, 196, 120, 0.55)", bottom: "rgba(255, 179, 71, 0.22)" },
+    coral: { line: "#E85A4A", top: "rgba(240, 150, 140, 0.52)", bottom: "rgba(232, 90, 74, 0.20)" },
+    purple: { line: "#F08A7A", top: "rgba(246, 180, 170, 0.50)", bottom: "rgba(240, 138, 122, 0.20)" },
+    gray: { line: "#C8B89A", top: "rgba(220, 208, 184, 0.50)", bottom: "rgba(200, 184, 154, 0.20)" },
   };
 
   var COLORS = {
     yellow: PALETTE.orange.line,
-    yellowFill: "rgba(255, 166, 52, 0.12)",
+    yellowFill: "rgba(255, 179, 71, 0.14)",
     blue: PALETTE.blue.line,
-    blueFill: "rgba(41, 147, 229, 0.12)",
+    blueFill: "rgba(255, 199, 44, 0.16)",
     green: PALETTE.teal.line,
-    greenFill: "rgba(12, 202, 185, 0.16)",
+    greenFill: "rgba(240, 180, 41, 0.16)",
     greenArea: PALETTE.teal.bottom,
     orange: PALETTE.orange.line,
     gray: PALETTE.gray.line,
@@ -804,6 +804,19 @@
     if (el) el.textContent = text;
   }
 
+  function setKpiShareBar(onId, offId, left, right) {
+    var onEl = $(onId);
+    var offEl = $(offId);
+    if (!onEl || !offEl) return;
+    var a = Math.max(0, Number(left) || 0);
+    var b = Math.max(0, Number(right) || 0);
+    var total = a + b;
+    var onPct = total > 0 ? (a / total) * 100 : 50;
+    var offPct = total > 0 ? (b / total) * 100 : 50;
+    onEl.style.width = onPct + "%";
+    offEl.style.width = offPct + "%";
+  }
+
   function setKpiPct(id, value) {
     var el = $(id);
     if (el) el.innerHTML = formatPct(value) + '<span class="ops-kpi-unit">%</span>';
@@ -823,14 +836,11 @@
     setKpiText("ops-kpi-device-total", formatNum(deviceTotal));
     setKpiText("ops-kpi-device-total-sub", currentStoreId ? "" : data.kpi.deviceCountSub);
     setKpiText("ops-kpi-device-accessed", formatNum(deviceAccessed));
-    setKpiPct("ops-kpi-device-access-rate", deviceTotal ? deviceAccessed / deviceTotal * 100 : 0);
-    setKpiPct("ops-kpi-device-accessed-online", data.kpi.deviceOnline);
     setKpiText("ops-kpi-device-unaccessed", formatNum(Math.max(0, deviceTotal - deviceAccessed)));
     setKpiText("ops-kpi-device-accepted", formatNum(deviceAccepted));
-    setKpiPct("ops-kpi-device-accepted-rate", deviceTotal ? deviceAccepted / deviceTotal * 100 : 0);
-    setKpiPct("ops-kpi-device-accepted-online", acceptMeta.acceptedOnlineRate);
     setKpiText("ops-kpi-device-unaccepted", formatNum(Math.max(0, deviceTotal - deviceAccepted)));
-    setKpiPct("ops-kpi-device-unaccepted-online", acceptMeta.unacceptedOnlineRate);
+    setKpiShareBar("ops-kpi-access-bar-on", "ops-kpi-access-bar-off", deviceAccessed, Math.max(0, deviceTotal - deviceAccessed));
+    setKpiShareBar("ops-kpi-accept-bar-on", "ops-kpi-accept-bar-off", deviceAccepted, Math.max(0, deviceTotal - deviceAccepted));
     $("ops-kpi-store-pending").textContent = formatNum(data.kpi.pendingDeployStores);
     $("ops-kpi-store-accepting").textContent = formatNum(data.kpi.pendingAcceptStores);
     $("ops-kpi-store-deferred").textContent = formatNum(data.kpi.deferredAcceptStores);
@@ -1240,8 +1250,8 @@
     createLineChart(
       "chart-store-deploy-trend",
       [
-        { label: "待部署任务", data: charts.pendingDeployTrend, borderColor: PALETTE.orange.line, backgroundColor: "rgba(255, 166, 52, 0.12)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
-        { label: "待验收任务", data: charts.pendingAcceptTrend, borderColor: PALETTE.blue.line, backgroundColor: "rgba(41, 147, 229, 0.12)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+        { label: "待部署任务", data: charts.pendingDeployTrend, borderColor: PALETTE.orange.line, backgroundColor: "rgba(255, 179, 71, 0.14)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+        { label: "待验收任务", data: charts.pendingAcceptTrend, borderColor: PALETTE.blue.line, backgroundColor: "rgba(255, 199, 44, 0.16)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
       ],
       0,
       Math.max(1, Math.ceil(storeMax * 1.08)),
@@ -1254,8 +1264,8 @@
     createLineChart(
       "chart-deferred-accept-trend",
       [
-        { label: "暂缓验收任务", data: charts.deferredAcceptTrend, borderColor: PALETTE.purple.line, backgroundColor: "rgba(123, 121, 241, 0.12)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
-        { label: "验收不通过任务", data: charts.rejectedAcceptTrend, borderColor: PALETTE.coral.line, backgroundColor: "rgba(247, 101, 107, 0.12)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+        { label: "暂缓验收任务", data: charts.deferredAcceptTrend, borderColor: PALETTE.purple.line, backgroundColor: "rgba(240, 138, 122, 0.14)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+        { label: "验收不通过任务", data: charts.rejectedAcceptTrend, borderColor: PALETTE.coral.line, backgroundColor: "rgba(232, 90, 74, 0.14)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
       ],
       0,
       Math.max(1, Math.ceil(exceptionMax * 1.08)),
@@ -1338,6 +1348,191 @@
     { key: "ac", type: "空调", should: 29844, linked: 28416, online: 27211, acceptedRate: 69.7, acceptedOnlineRate: 97.0, unacceptedOnlineRate: 93.0 },
   ];
 
+  var RADAR_DEVICES = [
+    { key: "water", label: "水表" },
+    { key: "meter", label: "电表" },
+    { key: "ac", label: "空调" },
+    { key: "cold", label: "冷库" },
+    { key: "fridge", label: "冰箱" },
+  ];
+
+  function radarDeviceActive(index) {
+    if (currentDeviceType === "all") return true;
+    var item = RADAR_DEVICES[index];
+    return !!(item && item.key === currentDeviceType);
+  }
+
+  function radarSelectedIndex() {
+    if (currentDeviceType === "all") return -1;
+    for (var i = 0; i < RADAR_DEVICES.length; i++) {
+      if (RADAR_DEVICES[i].key === currentDeviceType) return i;
+    }
+    return -1;
+  }
+
+  var radarHighlightPlugin = {
+    id: "radarHighlightPlugin",
+    afterDatasetsDraw: function (chart) {
+      var selected = radarSelectedIndex();
+      if (selected < 0) return;
+      var scale = chart.scales.r;
+      if (!scale) return;
+      var ctx = chart.ctx;
+      var count = RADAR_DEVICES.length;
+      chart.data.datasets.forEach(function (dataset, datasetIndex) {
+        var meta = chart.getDatasetMeta(datasetIndex);
+        if (!meta || meta.hidden) return;
+        var prev = (selected - 1 + count) % count;
+        var next = (selected + 1) % count;
+        var points = [prev, selected, next].map(function (index) {
+          return meta.data[index];
+        });
+        if (points.some(function (point) { return !point; })) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        ctx.lineTo(points[1].x, points[1].y);
+        ctx.lineTo(points[2].x, points[2].y);
+        ctx.strokeStyle = dataset.highlightColor || dataset.borderColor;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(scale.xCenter, scale.yCenter);
+        ctx.lineTo(points[1].x, points[1].y);
+        ctx.strokeStyle = dataset.highlightColor || dataset.borderColor;
+        ctx.lineWidth = 1.5;
+        ctx.globalAlpha = 0.7;
+        ctx.stroke();
+        ctx.restore();
+      });
+    },
+  };
+
+  function radarHealthRow(key) {
+    return HEALTH_ROWS.filter(function (row) {
+      return row.key === key;
+    })[0];
+  }
+
+  function radarRateSeries() {
+    return RADAR_DEVICES.map(function (item) {
+      var row = radarHealthRow(item.key) || { should: 0, linked: 0, online: 0 };
+      return {
+        access: row.should ? (row.linked / row.should) * 100 : 0,
+        online: row.linked ? (row.online / row.linked) * 100 : 0,
+      };
+    });
+  }
+
+  function radarPointColors(activeColor, dimColor) {
+    return RADAR_DEVICES.map(function (_, index) {
+      return radarDeviceActive(index) ? activeColor : dimColor;
+    });
+  }
+
+  function radarPointRadii() {
+    return RADAR_DEVICES.map(function (_, index) {
+      return radarDeviceActive(index) ? 5 : 3;
+    });
+  }
+
+  function renderRadarChart(id, label, values, tone, dimBorder, fill, dimFill, dimPoint) {
+    var canvas = $(id);
+    if (!canvas || typeof Chart === "undefined") return;
+    destroyChart(id);
+    var filtering = currentDeviceType !== "all";
+    chartInstances[id] = new Chart(canvas, {
+      type: "radar",
+      data: {
+        labels: RADAR_DEVICES.map(function (item) {
+          return item.label;
+        }),
+        datasets: [
+          {
+            label: label,
+            data: values,
+            highlightColor: tone.line,
+            borderColor: filtering ? dimBorder : tone.line,
+            backgroundColor: filtering ? dimFill : fill,
+            pointBackgroundColor: radarPointColors(tone.line, dimPoint),
+            pointBorderColor: radarPointColors("#fff", "rgba(255, 255, 255, 0.4)"),
+            pointRadius: radarPointRadii(),
+            pointHoverRadius: 6,
+            borderWidth: 2,
+          },
+        ],
+      },
+      plugins: [radarHighlightPlugin],
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "rgba(0,0,0,0.78)",
+            padding: 10,
+            callbacks: {
+              label: function (ctx) {
+                return ctx.dataset.label + " " + formatPct(ctx.parsed.r) + "%";
+              },
+            },
+          },
+        },
+        scales: {
+          r: {
+            min: 0,
+            max: 100,
+            ticks: {
+              stepSize: 20,
+              backdropColor: "transparent",
+              color: "#999",
+              font: { size: 11 },
+              callback: function (value) {
+                return value + "%";
+              },
+            },
+            grid: { color: "#ececec" },
+            angleLines: { color: "#ececec" },
+            pointLabels: {
+              color: function (ctx) {
+                return radarDeviceActive(ctx.index) ? "#1a1a1a" : "#c5c5c5";
+              },
+              font: function (ctx) {
+                return radarDeviceActive(ctx.index)
+                  ? { size: 13, weight: "700" }
+                  : { size: 12, weight: "400" };
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  function renderDeviceRadarChart() {
+    var rates = radarRateSeries();
+    renderRadarChart(
+      "ops-chart-device-access-radar",
+      "接入率",
+      rates.map(function (item) { return Math.round(item.access * 10) / 10; }),
+      PALETTE.blue,
+      "rgba(255, 199, 44, 0.38)",
+      "rgba(255, 199, 44, 0.20)",
+      "rgba(255, 199, 44, 0.08)",
+      "rgba(255, 199, 44, 0.26)"
+    );
+    renderRadarChart(
+      "ops-chart-device-online-radar",
+      "在线率",
+      rates.map(function (item) { return Math.round(item.online * 10) / 10; }),
+      PALETTE.coral,
+      "rgba(232, 90, 74, 0.34)",
+      "rgba(232, 90, 74, 0.18)",
+      "rgba(232, 90, 74, 0.08)",
+      "rgba(232, 90, 74, 0.24)"
+    );
+  }
+
   var EXTRA_SERIES = {
     ipcCheckCount: [2860, 3010, 2940, 3120, 3050, 2980, 3210],
     ipcCheckIssue: [86, 92, 78, 101, 88, 84, 96],
@@ -1355,11 +1550,11 @@
   };
 
   var STABILITY_DEVICES = [
-    { key: "water", label: "水表", online: 94.1, color: "#2993E5", trends: { "0-20": [8.2, 9.4, 7.6, 10.2, 8.8, 9.1, 8.4], "20-50": [32.4, 35.1, 31.6, 38.2, 34.5, 33.8, 36.0], "50-80": [62.1, 66.4, 64.2, 70.5, 68.1, 65.4, 67.2], "80-100": [92.4, 93.1, 92.8, 93.6, 93.9, 94.0, 94.1] } },
-    { key: "meter", label: "电表", online: 93.8, color: "#0CCAB9", trends: { "0-20": [6.4, 7.8, 6.1, 8.6, 7.2, 6.9, 7.5], "20-50": [28.6, 31.2, 27.4, 34.8, 30.5, 29.6, 32.1], "50-80": [58.4, 61.2, 59.6, 66.8, 63.4, 60.8, 64.2], "80-100": [92.6, 93.2, 93.0, 93.4, 93.5, 93.7, 93.8] } },
-    { key: "fridge", label: "冰箱", online: 95.4, color: "#FFA634", trends: { "0-20": [4.2, 5.1, 3.8, 6.4, 4.8, 4.4, 5.2], "20-50": [26.4, 29.2, 25.6, 32.8, 28.4, 27.1, 30.2], "50-80": [55.2, 58.6, 56.4, 63.8, 60.2, 57.6, 61.4], "80-100": [94.2, 94.6, 94.8, 95.0, 95.1, 95.3, 95.4] } },
-    { key: "cold", label: "冷库", online: 94.1, color: "#F7656B", trends: { "0-20": [5.6, 6.8, 5.1, 7.4, 6.2, 5.8, 6.4], "20-50": [29.2, 32.6, 28.4, 36.1, 31.8, 30.4, 33.5], "50-80": [57.8, 61.4, 59.2, 66.6, 62.8, 60.2, 64.1], "80-100": [93.2, 93.6, 93.4, 93.8, 94.0, 94.0, 94.1] } },
-    { key: "ac", label: "空调", online: 95.8, color: "#7B79F1", trends: { "0-20": [3.8, 4.6, 3.2, 5.8, 4.4, 3.9, 4.8], "20-50": [27.1, 30.4, 26.2, 33.6, 29.2, 28.0, 31.4], "50-80": [56.4, 59.8, 57.6, 64.2, 61.0, 58.4, 62.6], "80-100": [94.4, 94.8, 95.0, 95.2, 95.4, 95.6, 95.8] } },
+    { key: "water", label: "水表", online: 94.1, color: "#FFC72C", trends: { "0-20": [8.2, 9.4, 7.6, 10.2, 8.8, 9.1, 8.4], "20-50": [32.4, 35.1, 31.6, 38.2, 34.5, 33.8, 36.0], "50-80": [62.1, 66.4, 64.2, 70.5, 68.1, 65.4, 67.2], "80-100": [92.4, 93.1, 92.8, 93.6, 93.9, 94.0, 94.1] } },
+    { key: "meter", label: "电表", online: 93.8, color: "#F0B429", trends: { "0-20": [6.4, 7.8, 6.1, 8.6, 7.2, 6.9, 7.5], "20-50": [28.6, 31.2, 27.4, 34.8, 30.5, 29.6, 32.1], "50-80": [58.4, 61.2, 59.6, 66.8, 63.4, 60.8, 64.2], "80-100": [92.6, 93.2, 93.0, 93.4, 93.5, 93.7, 93.8] } },
+    { key: "fridge", label: "冰箱", online: 95.4, color: "#FFB347", trends: { "0-20": [4.2, 5.1, 3.8, 6.4, 4.8, 4.4, 5.2], "20-50": [26.4, 29.2, 25.6, 32.8, 28.4, 27.1, 30.2], "50-80": [55.2, 58.6, 56.4, 63.8, 60.2, 57.6, 61.4], "80-100": [94.2, 94.6, 94.8, 95.0, 95.1, 95.3, 95.4] } },
+    { key: "cold", label: "冷库", online: 94.1, color: "#E85A4A", trends: { "0-20": [5.6, 6.8, 5.1, 7.4, 6.2, 5.8, 6.4], "20-50": [29.2, 32.6, 28.4, 36.1, 31.8, 30.4, 33.5], "50-80": [57.8, 61.4, 59.2, 66.6, 62.8, 60.2, 64.1], "80-100": [93.2, 93.6, 93.4, 93.8, 94.0, 94.0, 94.1] } },
+    { key: "ac", label: "空调", online: 95.8, color: "#F08A7A", trends: { "0-20": [3.8, 4.6, 3.2, 5.8, 4.4, 3.9, 4.8], "20-50": [27.1, 30.4, 26.2, 33.6, 29.2, 28.0, 31.4], "50-80": [56.4, 59.8, 57.6, 64.2, 61.0, 58.4, 62.6], "80-100": [94.4, 94.8, 95.0, 95.2, 95.4, 95.6, 95.8] } },
   ];
 
   function scopeVolumeFactor() {
@@ -1399,11 +1594,20 @@
   }
 
   var STABILITY_BANDS = [
-    { key: "20", label: "在线率 0-20%", tone: PALETTE.coral },
-    { key: "50", label: "在线率 20-50%", tone: PALETTE.orange },
-    { key: "80", label: "在线率 50-80%", tone: PALETTE.blue },
-    { key: "100", label: "在线率 80-100%", tone: PALETTE.teal },
+    { key: "100", label: "完整度 80-100%", tone: { line: "#FFC72C", top: "rgba(255, 199, 44, 0.94)", bottom: "rgba(255, 199, 44, 0.82)" } },
+    { key: "80", label: "完整度 50-80%", tone: { line: "#C48A00", top: "rgba(196, 138, 0, 0.92)", bottom: "rgba(196, 138, 0, 0.80)" } },
+    { key: "50", label: "完整度 20-50%", tone: { line: "#FF8C00", top: "rgba(255, 140, 0, 0.90)", bottom: "rgba(255, 140, 0, 0.78)" } },
+    { key: "20", label: "完整度 0-20%", tone: { line: "#DA291C", top: "rgba(218, 41, 28, 0.90)", bottom: "rgba(218, 41, 28, 0.78)" } },
   ];
+
+  var STABILITY_BAND_STACK = ["100", "80", "50", "20"];
+
+  function stabilityBandTone(key) {
+    for (var i = 0; i < STABILITY_BANDS.length; i++) {
+      if (STABILITY_BANDS[i].key === key) return STABILITY_BANDS[i];
+    }
+    return STABILITY_BANDS[0];
+  }
 
   var STABILITY_BAND_BASE = {
     water: [0.031, 0.054, 0.112, 0.803],
@@ -1427,20 +1631,36 @@
     return row ? Math.max(1, Math.round(row.should * factor)) : 1;
   }
 
+  var STABILITY_WAVE_PATTERNS = {
+    4: [-0.22, 0.58, -0.16, 0.36],
+    6: [-0.2, 0.6, -0.28, 0.46, -0.14, 0.32],
+    7: [-0.24, 0.64, -0.2, 0.5, -0.18, 0.32, -0.14],
+    12: [-0.18, 0.28, 0.62, -0.22, -0.48, 0.44, 0.16, -0.3, 0.26, -0.18, 0.22, -0.2],
+  };
+
+  function stabilityWave(index, points) {
+    var seq = STABILITY_WAVE_PATTERNS[points];
+    if (seq && index < seq.length) return seq[index];
+    var t = points > 1 ? index / (points - 1) : 0;
+    var damp = 1 - 0.45 * t;
+    return (Math.sin(t * Math.PI * 3.2 + 0.35) * 0.42 + Math.sin(t * Math.PI * 6.4 - 0.4) * 0.16) * damp;
+  }
+
   function stabilityBandShares(deviceKey, index) {
     var base = STABILITY_BAND_BASE[deviceKey] || STABILITY_BAND_BASE.water;
-    var wave = Math.sin((index + 1) * 0.85 + deviceKey.length) * 0.006;
-    var shares = [
-      Math.max(0.008, base[0] + wave),
-      Math.max(0.02, base[1] - wave * 0.4),
-      Math.max(0.04, base[2] + wave * 0.3),
-      0,
-    ];
-    shares[3] = Math.max(0.5, 1 - shares[0] - shares[1] - shares[2]);
-    var sum = shares[0] + shares[1] + shares[2] + shares[3];
-    return shares.map(function (share) {
-      return share / sum;
-    });
+    var points = getTimeConfig().points || 7;
+    var phase = deviceKey.length * 0.41 + deviceKey.charCodeAt(0) * 0.013;
+    var local = Math.sin((index + 1) * 1.35 + phase) * 0.05;
+    var stress = stabilityWave(index, points) + local;
+    var bias = (base[3] - 0.83) * 0.28;
+    var high = Math.min(0.92, Math.max(0.58, 0.78 - stress * 0.16 + bias));
+    var rest = 1 - high;
+    var low0 = rest * (0.2 + Math.max(-0.03, Math.min(0.04, stress * 0.04)));
+    var low1 = rest * (0.33 + Math.max(-0.03, Math.min(0.04, stress * 0.03)));
+    var low2 = rest - low0 - low1;
+    var sum = low0 + low1 + low2 + high;
+    if (sum <= 0) return base.slice();
+    return [low0 / sum, low1 / sum, low2 / sum, high / sum];
   }
 
   function allocateBandCounts(total, shares) {
@@ -1455,26 +1675,38 @@
     return counts;
   }
 
+  function stabilityLowHighCounts(deviceKey, index) {
+    var total = stabilityDeviceTotal(deviceKey);
+    return allocateBandCounts(total, stabilityBandShares(deviceKey, index));
+  }
+
   function stabilityBandSeries() {
     var points = getTimeConfig().points;
     var devices = stabilityScopeDevices();
-    var series = STABILITY_BANDS.map(function () {
+    var series = STABILITY_BAND_STACK.map(function () {
       return [];
     });
     var totals = [];
     for (var i = 0; i < points; i++) {
-      var bandTotals = [0, 0, 0, 0];
+      var lowHigh = [0, 0, 0, 0];
       var pointTotal = 0;
       devices.forEach(function (device) {
-        var total = stabilityDeviceTotal(device.key);
-        var counts = allocateBandCounts(total, stabilityBandShares(device.key, i));
-        pointTotal += total;
-        for (var b = 0; b < 4; b++) bandTotals[b] += counts[b];
+        var counts = stabilityLowHighCounts(device.key, i);
+        pointTotal += stabilityDeviceTotal(device.key);
+        for (var b = 0; b < 4; b++) lowHigh[b] += counts[b];
       });
       totals.push(pointTotal);
-      for (var j = 0; j < 4; j++) series[j].push(bandTotals[j]);
+      for (var j = 0; j < STABILITY_BAND_STACK.length; j++) {
+        var bandKey = STABILITY_BAND_STACK[j];
+        var bandIndex = bandKey === "20" ? 0 : bandKey === "50" ? 1 : bandKey === "80" ? 2 : 3;
+        series[j].push(lowHigh[bandIndex]);
+      }
     }
     return { series: series, totals: totals };
+  }
+
+  function stabilityStackFill(tone) {
+    return tone.top;
   }
 
   function stabilityShareStackOptions(countSeries, totalSeries) {
@@ -1525,14 +1757,17 @@
       type: "line",
       data: {
         labels: getTimeConfig().labels,
-        datasets: STABILITY_BANDS.map(function (band, index) {
-          return areaSet(
+        datasets: STABILITY_BAND_STACK.map(function (bandKey, index) {
+          var band = stabilityBandTone(bandKey);
+          var set = areaSet(
             band.label,
             shareSeries[index],
             band.tone.line,
-            gradientFill(band.tone),
+            stabilityStackFill(band.tone),
             index === 0 ? "origin" : "-1"
           );
+          set.borderWidth = 2.5;
+          return set;
         }),
       },
       options: stabilityShareStackOptions(bandData.series, bandData.totals),
@@ -1579,8 +1814,8 @@
         data: {
           labels: getTimeConfig().labels,
           datasets: [
-            Object.assign({ label: "倍率未配置", data: scaleExtraSeries(EXTRA_SERIES.ratioUnmaintained, true), borderColor: PALETTE.orange.line, backgroundColor: "rgba(255, 166, 52, 0.12)" }, line),
-            Object.assign({ label: "验收倍率与配置不一致", data: scaleExtraSeries(EXTRA_SERIES.ratioMismatch, true), borderColor: PALETTE.coral.line, backgroundColor: "rgba(247, 101, 107, 0.12)" }, line),
+            Object.assign({ label: "倍率未配置", data: scaleExtraSeries(EXTRA_SERIES.ratioUnmaintained, true), borderColor: PALETTE.orange.line, backgroundColor: "rgba(255, 179, 71, 0.14)" }, line),
+            Object.assign({ label: "验收倍率与配置不一致", data: scaleExtraSeries(EXTRA_SERIES.ratioMismatch, true), borderColor: PALETTE.coral.line, backgroundColor: "rgba(232, 90, 74, 0.14)" }, line),
           ],
         },
         options: ratioOpts,
@@ -1992,6 +2227,7 @@
     if (topoMode) renderTopo();
     if (typeof Chart === "undefined") return;
     renderCharts(applyTimeRangeToCharts(data.charts));
+    renderDeviceRadarChart();
     renderExtraCharts();
   }
 

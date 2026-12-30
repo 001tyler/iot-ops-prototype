@@ -47,6 +47,7 @@
   var logState = { page: 1, pageSize: 20, query: { start: "", end: "" } };
   var formState = { provider: "", codes: [], open: false };
   var deleteId = "";
+  var cancelId = "";
   var importFile = null;
   var importSettled = false;
   var ready = false;
@@ -214,7 +215,11 @@
             "<td>" + escapeHtml(task.provider) + "</td>" +
             "<td>" + escapeHtml(task.creator) + "</td>" +
             "<td>" + escapeHtml(task.time) + "</td>" +
-            '<td><span class="link" data-direct-delete="' + escapeHtml(task.id) + '">删除</span></td>' +
+            '<td class="table-actions">' +
+            (task.status === "已取消"
+              ? ""
+              : '<span class="link" data-direct-cancel="' + escapeHtml(task.id) + '">取消</span>') +
+            '<span class="link link-danger" data-direct-delete="' + escapeHtml(task.id) + '">删除</span></td>' +
             "</tr>"
           );
         })
@@ -497,6 +502,25 @@
     toast("任务单已删除");
   }
 
+  function openCancel(id) {
+    cancelId = id;
+    $("direct-cancel-overlay").classList.add("open");
+  }
+
+  function closeCancel() {
+    cancelId = "";
+    $("direct-cancel-overlay").classList.remove("open");
+  }
+
+  function confirmCancel() {
+    tasks.forEach(function (task) {
+      if (task.id === cancelId) task.status = "已取消";
+    });
+    closeCancel();
+    renderTasks();
+    toast("任务单已取消");
+  }
+
   function readListQuery() {
     return {
       store: $("direct-filter-store").value,
@@ -615,7 +639,18 @@
     $("direct-delete-overlay").addEventListener("click", function (event) {
       if (event.target === this) closeDelete();
     });
+    $("btn-direct-cancel-ok").addEventListener("click", confirmCancel);
+    $("btn-direct-cancel-dismiss").addEventListener("click", closeCancel);
+    $("direct-cancel-close").addEventListener("click", closeCancel);
+    $("direct-cancel-overlay").addEventListener("click", function (event) {
+      if (event.target === this) closeCancel();
+    });
     $("direct-order-body").addEventListener("click", function (event) {
+      var cancelLink = event.target.closest("[data-direct-cancel]");
+      if (cancelLink) {
+        openCancel(cancelLink.getAttribute("data-direct-cancel"));
+        return;
+      }
       var link = event.target.closest("[data-direct-delete]");
       if (!link) return;
       openDelete(link.getAttribute("data-direct-delete"));

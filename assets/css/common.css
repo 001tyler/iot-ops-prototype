@@ -1684,7 +1684,7 @@ table.data-table tbody tr:hover {
 .ops-plan-block-realtime {
   margin: 12px 16px 0;
   padding: 12px 12px 12px;
-  background: #fff8e6;
+  background: #fff8e1;
   border: 1px solid #ffe7a3;
   border-radius: 4px;
 }
@@ -1729,7 +1729,38 @@ table.data-table tbody tr:hover {
 
 .ops-plan-device-kpis {
   display: grid;
+  grid-template-columns: minmax(180px, 0.72fr) minmax(0, 2.28fr);
   gap: 12px;
+}
+
+.ops-plan-mod .ops-kpi-card.ops-plan-device-kpi-total {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 236px;
+  background: #ffc72c;
+  border: 1px solid #f0b400;
+}
+
+.ops-plan-device-kpi-total .ops-kpi-label {
+  color: #1a1a1a;
+}
+
+.ops-plan-device-kpi-total .ops-kpi-value {
+  font-size: 32px;
+  color: #1a1a1a;
+}
+
+.ops-plan-device-kpi-total .ops-help-tip {
+  border-color: #1a1a1a;
+  color: #1a1a1a;
+}
+
+.ops-plan-device-kpi-split {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
 }
 
 .ops-plan-device-kpi-row {
@@ -1737,6 +1768,110 @@ table.data-table tbody tr:hover {
   gap: 12px;
   min-width: 0;
 }
+
+.ops-plan-mod .ops-kpi-card.ops-plan-share-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: stretch;
+  min-height: 112px;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+.ops-plan-share-card .ops-kpi-label {
+  color: #2b2b2b;
+  margin-bottom: 0;
+}
+
+.ops-plan-share-card .ops-kpi-value {
+  color: #1a1a1a;
+  font-size: 22px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ops-plan-share-card .ops-help-tip {
+  border-color: #5c5c5c;
+  color: #5c5c5c;
+}
+
+.ops-plan-share-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 112px;
+  overflow: visible;
+  border-radius: 4px;
+  background: #f5f5f5;
+}
+
+.ops-plan-share-seg {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-width: 0;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+.ops-plan-share-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-width: max-content;
+}
+
+.ops-plan-share-copy-end {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.ops-plan-share-copy-end .ops-kpi-label {
+  justify-content: flex-end;
+}
+
+.ops-plan-share-seg-access,
+.ops-plan-share-seg-accept {
+  justify-content: flex-start;
+  padding: 14px 16px;
+  border-radius: 4px 0 0 4px;
+}
+
+.ops-plan-share-seg-unaccess,
+.ops-plan-share-seg-unaccept {
+  justify-content: flex-end;
+  min-width: 128px;
+  padding: 14px 16px;
+  border-radius: 0 4px 4px 0;
+}
+
+.ops-plan-share-seg .ops-kpi-value {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+}
+
+.ops-plan-share-seg-access { background: #ffc72c; }
+.ops-plan-share-seg-unaccess { background: #ff9e8a; }
+.ops-plan-share-seg-accept { background: #ffd666; }
+.ops-plan-share-seg-unaccept { background: #e85a4a; }
+
+.ops-plan-share-seg-unaccept .ops-kpi-label,
+.ops-plan-share-seg-unaccept .ops-kpi-value {
+  color: #fff;
+}
+
+.ops-plan-share-seg-unaccept .ops-help-tip {
+  border-color: #fff;
+  color: #fff;
+}
+
+#plan-ops-kpi-access-bar-on { width: 91.5%; }
+#plan-ops-kpi-access-bar-off { width: 8.5%; }
+#plan-ops-kpi-accept-bar-on { width: 75.4%; }
+#plan-ops-kpi-accept-bar-off { width: 24.6%; }
 
 .ops-plan-device-kpi-row-4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1750,8 +1885,16 @@ table.data-table tbody tr:hover {
   min-height: 88px;
 }
 
-.ops-plan-device-kpi-row-5 .ops-kpi-value {
-  font-size: 22px;
+.ops-plan-block-radar {
+  margin: 12px 16px 0;
+}
+
+.ops-plan-radar-chart .chart-card-body {
+  min-height: 340px;
+}
+
+.ops-plan-radar-chart .chart-card-body canvas {
+  max-height: 340px;
 }
 
 .ops-plan-mod .ops-kpi-card {
@@ -1817,6 +1960,14 @@ table.data-table tbody tr:hover {
 .ops-trend-down {
   color: #ff4d4f;
   font-weight: 600;
+}
+
+.content-pane[data-page-id="ops-overview-plan"] .ops-trend-up {
+  color: #c48a00;
+}
+
+.content-pane[data-page-id="ops-overview-plan"] .ops-trend-down {
+  color: #da291c;
 }
 
 .ops-engineering-card {
@@ -2169,6 +2320,11 @@ table.data-table.dash-mini-table tbody td {
   right: 0;
 }
 
+.ops-help-tip-bubble-wrap.ops-help-tip-bubble-end {
+  left: auto;
+  right: 0;
+}
+
 .ops-help-tip-bubble-wrap {
   left: 0;
   transform: none;
@@ -2379,6 +2535,14 @@ table.data-table.dash-mini-table tbody td {
 
   .ops-plan-kpis-5 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ops-plan-device-kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .ops-plan-device-kpi-total {
+    min-height: 88px;
   }
 
   .ops-plan-device-kpi-row-5 {

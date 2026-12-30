@@ -670,50 +670,60 @@
                       <span class="ops-plan-block-meta">实时</span>
                     </div>
                     <div class="ops-plan-device-kpis">
-                      <div class="ops-plan-device-kpi-row ops-plan-device-kpi-row-5">
-                        <div class="ops-kpi-card">
-                          <div class="ops-kpi-label">IOT设备总数<span class="ops-help-tip" tabindex="0" aria-label="设备总数=贴码设备数-报废数">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wide">设备总数=贴码设备数-报废数</span></span></div>
-                          <div class="ops-kpi-value" id="plan-ops-kpi-device-total">128,560</div>
-                          <div class="ops-kpi-sub" id="plan-ops-kpi-device-total-sub"></div>
+                      <div class="ops-kpi-card ops-plan-device-kpi-total">
+                        <div class="ops-kpi-label">IOT设备总数<span class="ops-help-tip" tabindex="0" aria-label="设备总数=贴码设备数-报废数">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wide">设备总数=贴码设备数-报废数</span></span></div>
+                        <div class="ops-kpi-value" id="plan-ops-kpi-device-total">128,560</div>
+                        <div class="ops-kpi-sub" id="plan-ops-kpi-device-total-sub"></div>
+                      </div>
+                      <div class="ops-plan-device-kpi-split">
+                        <div class="ops-kpi-card ops-plan-share-card" id="plan-ops-kpi-access-row">
+                          <div class="ops-plan-share-track">
+                            <span class="ops-plan-share-seg ops-plan-share-seg-access" id="plan-ops-kpi-access-bar-on">
+                              <span class="ops-plan-share-copy">
+                                <span class="ops-kpi-label">已接入数量<span class="ops-help-tip" tabindex="0" aria-label="已上报数据的设备数量">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wide">已上报数据的设备数量</span></span></span>
+                                <span class="ops-kpi-value" id="plan-ops-kpi-device-accessed">117,632</span>
+                              </span>
+                            </span>
+                            <span class="ops-plan-share-seg ops-plan-share-seg-unaccess" id="plan-ops-kpi-access-bar-off">
+                              <span class="ops-plan-share-copy ops-plan-share-copy-end">
+                                <span class="ops-kpi-label">未接入数量<span class="ops-help-tip" tabindex="0" aria-label="未接入数量=贴码数量-报废数量-已接入数量">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wrap ops-help-tip-bubble-end">未接入数量=贴码数量-报废数量-已接入数量</span></span></span>
+                                <span class="ops-kpi-value" id="plan-ops-kpi-device-unaccessed">10,928</span>
+                              </span>
+                            </span>
+                          </div>
                         </div>
-                        <div class="ops-kpi-card">
-                          <div class="ops-kpi-label">已接入数量<span class="ops-help-tip" tabindex="0" aria-label="已上报数据的设备数量">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wide">已上报数据的设备数量</span></span></div>
-                          <div class="ops-kpi-value" id="plan-ops-kpi-device-accessed">117,632</div>
-                        </div>
-                        <div class="ops-kpi-card">
-                          <div class="ops-kpi-label">接入率<span class="ops-help-tip" tabindex="0" aria-label="接入率=已接入数量/设备总数">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wrap">接入率=已接入数量/设备总数</span></span></div>
-                          <div class="ops-kpi-value" id="plan-ops-kpi-device-access-rate">91.5<span class="ops-kpi-unit">%</span></div>
-                        </div>
-                        <div class="ops-kpi-card">
-                          <div class="ops-kpi-label">已接入在线率<span class="ops-help-tip" tabindex="0" aria-label="已接入在线率=已接入且在线数量/已接入数量">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wrap">已接入在线率=已接入且在线数量/已接入数量</span></span></div>
-                          <div class="ops-kpi-value" id="plan-ops-kpi-device-accessed-online">88.3<span class="ops-kpi-unit">%</span></div>
-                        </div>
-                        <div class="ops-kpi-card">
-                          <div class="ops-kpi-label">未接入数量<span class="ops-help-tip" tabindex="0" aria-label="未接入数量=贴码数量-报废数量-已接入数量">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wrap ops-help-tip-bubble-end">未接入数量=贴码数量-报废数量-已接入数量</span></span></div>
-                          <div class="ops-kpi-value" id="plan-ops-kpi-device-unaccessed">10,928</div>
+                        <div class="ops-kpi-card ops-plan-share-card" id="plan-ops-kpi-accept-row">
+                          <div class="ops-plan-share-track">
+                            <span class="ops-plan-share-seg ops-plan-share-seg-accept" id="plan-ops-kpi-accept-bar-on">
+                              <span class="ops-plan-share-copy">
+                                <span class="ops-kpi-label">已验收数量</span>
+                                <span class="ops-kpi-value" id="plan-ops-kpi-device-accepted">99,726</span>
+                              </span>
+                            </span>
+                            <span class="ops-plan-share-seg ops-plan-share-seg-unaccept" id="plan-ops-kpi-accept-bar-off">
+                              <span class="ops-plan-share-copy ops-plan-share-copy-end">
+                                <span class="ops-kpi-label">未验收数量</span>
+                                <span class="ops-kpi-value" id="plan-ops-kpi-device-unaccepted">28,834</span>
+                              </span>
+                            </span>
+                          </div>
                         </div>
                       </div>
-                      <div class="ops-plan-device-kpi-row ops-plan-device-kpi-row-5">
-                        <div class="ops-kpi-card">
-                          <div class="ops-kpi-label">已验收数量</div>
-                          <div class="ops-kpi-value" id="plan-ops-kpi-device-accepted">99,726</div>
+                    </div>
+                  </div>
+                  <div class="ops-plan-block ops-plan-block-radar">
+                    <div class="ops-plan-charts">
+                      <div class="chart-card ops-plan-chart ops-plan-radar-chart">
+                        <div class="chart-card-head">
+                          <h3 class="chart-card-title">接入率</h3>
                         </div>
-                        <div class="ops-kpi-card">
-                          <div class="ops-kpi-label">已完成验收率<span class="ops-help-tip" tabindex="0" aria-label="已完成验收率=已完成验收数量/设备总数">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wrap">已完成验收率=已完成验收数量/设备总数</span></span></div>
-                          <div class="ops-kpi-value" id="plan-ops-kpi-device-accepted-rate">77.6<span class="ops-kpi-unit">%</span></div>
+                        <div class="chart-card-body"><canvas id="plan-ops-chart-device-access-radar" height="160"></canvas></div>
+                      </div>
+                      <div class="chart-card ops-plan-chart ops-plan-radar-chart">
+                        <div class="chart-card-head">
+                          <h3 class="chart-card-title">在线率</h3>
                         </div>
-                        <div class="ops-kpi-card">
-                          <div class="ops-kpi-label">已验收在线率<span class="ops-help-tip" tabindex="0" aria-label="已验收且当前在线设备数/当前在线设备数">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wrap">已验收且当前在线设备数/当前在线设备数</span></span></div>
-                          <div class="ops-kpi-value" id="plan-ops-kpi-device-accepted-online">96.2<span class="ops-kpi-unit">%</span></div>
-                        </div>
-                        <div class="ops-kpi-card">
-                          <div class="ops-kpi-label">未验收数量</div>
-                          <div class="ops-kpi-value" id="plan-ops-kpi-device-unaccepted">28,834</div>
-                        </div>
-                        <div class="ops-kpi-card">
-                          <div class="ops-kpi-label">未验收在线率<span class="ops-help-tip" tabindex="0" aria-label="未验收在线率=未验收且在线数量/当前在线设备数">!<span class="ops-help-tip-bubble ops-help-tip-bubble-wrap ops-help-tip-bubble-end">未验收在线率=未验收且在线数量/当前在线设备数</span></span></div>
-                          <div class="ops-kpi-value" id="plan-ops-kpi-device-unaccepted-online">85.4<span class="ops-kpi-unit">%</span></div>
-                        </div>
+                        <div class="chart-card-body"><canvas id="plan-ops-chart-device-online-radar" height="160"></canvas></div>
                       </div>
                     </div>
                   </div>
@@ -753,7 +763,7 @@
                     <div class="ops-plan-charts">
                       <div class="chart-card ops-plan-chart dash-mod" data-dash-mod="stability-trend">
                         <div class="chart-card-head">
-                          <h3 class="chart-card-title">设备在线率分布</h3>
+                          <h3 class="chart-card-title">设备完整度分布</h3>
                         </div>
                         <div class="chart-card-body"><canvas id="plan-ops-chart-stability" height="120"></canvas></div>
                       </div>
@@ -959,6 +969,7 @@
                     <option value="待验收">待验收</option>
                     <option value="已验收">已验收</option>
                     <option value="已退回">已退回</option>
+                    <option value="已取消">已取消</option>
                   </select>
                 </div>
                 <div class="filter-item span-2">
@@ -1055,6 +1066,20 @@
                   <div id="direct-log-list"></div>
                 </div>
                 <div class="pagination" id="direct-log-pagination"></div>
+              </div>
+            </div>
+
+            <div class="modal-overlay" id="direct-cancel-overlay">
+              <div class="modal direct-delete-modal" role="dialog" aria-labelledby="direct-cancel-title">
+                <div class="modal-header direct-delete-header">
+                  <span id="direct-cancel-title">取消提醒</span>
+                  <button type="button" class="side-drawer-close" id="direct-cancel-close" aria-label="关闭">×</button>
+                </div>
+                <div class="modal-body">任务取消后将立即失效，尚未执行的任务不可继续执行，确认是否取消？</div>
+                <div class="modal-footer direct-delete-footer">
+                  <button type="button" class="btn btn-primary" id="btn-direct-cancel-ok">确认</button>
+                  <button type="button" class="btn" id="btn-direct-cancel-dismiss">取消</button>
+                </div>
               </div>
             </div>
 

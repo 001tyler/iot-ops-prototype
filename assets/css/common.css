@@ -1634,8 +1634,22 @@ table.data-table tbody tr:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
   padding: 14px 20px;
   border-bottom: 1px solid #f0f0f0;
+}
+
+.ops-plan-mod-head .ops-plan-device-type-tabs {
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.ops-plan-device-type-tabs .ops-scope-tab {
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
 }
 
 .ops-plan-mod-title {
@@ -1682,11 +1696,27 @@ table.data-table tbody tr:hover {
 }
 
 .ops-plan-block-realtime {
+  --ops-plan-realtime-surface: #fff8e1;
   margin: 12px 16px 0;
   padding: 12px 12px 12px;
-  background: #fff8e1;
+  background: var(--ops-plan-realtime-surface);
   border: 1px solid #ffe7a3;
   border-radius: 4px;
+}
+
+.ops-plan-block-deploy-review,
+.ops-plan-block-health-review {
+  margin: 12px 16px 0;
+  padding: 0;
+}
+
+.ops-plan-block-deploy-review > .ops-plan-review-board,
+.ops-plan-block-health-review > .ops-plan-review-board,
+.ops-plan-block-deploy-review > .chart-card.ops-plan-review-board,
+.ops-plan-block-health-review > .chart-card.ops-plan-review-board {
+  width: 100%;
+  min-height: 0;
+  box-shadow: none;
 }
 
 .ops-plan-block-trend {
@@ -1723,8 +1753,16 @@ table.data-table tbody tr:hover {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.ops-plan-kpis-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .ops-plan-kpis-5 {
   grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.ops-plan-kpis-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .ops-plan-device-kpis {
@@ -1880,8 +1918,50 @@ table.data-table tbody tr:hover {
   min-height: 88px;
 }
 
-.ops-plan-block-radar {
-  margin: 12px 16px 0;
+.ops-plan-block-realtime > .ops-plan-device-kpis {
+  position: relative;
+  z-index: 1;
+}
+
+.ops-plan-block-realtime > .ops-plan-block-radar {
+  position: relative;
+  z-index: 2;
+  margin-top: 12px;
+}
+
+.ops-plan-block-realtime .chart-card.ops-plan-radar-chart-realtime {
+  background: var(--ops-plan-realtime-surface, #fff8e1);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  min-height: 0;
+}
+
+.ops-plan-block-realtime .chart-card.ops-plan-radar-chart-realtime .chart-card-head {
+  position: relative;
+  z-index: 3;
+  padding: 10px 14px 2px;
+  background: transparent;
+  border-bottom: none;
+}
+
+.ops-plan-block-realtime .chart-card.ops-plan-radar-chart-realtime .chart-card-title {
+  position: relative;
+  z-index: 1;
+  font-size: 13px;
+  font-weight: 600;
+  color: #000;
+}
+
+.ops-plan-block-realtime .chart-card.ops-plan-radar-chart-realtime .chart-card-body {
+  background: var(--ops-plan-realtime-surface, #fff8e1);
+  position: relative;
+  z-index: 1;
+}
+
+.ops-plan-block-realtime .chart-card.ops-plan-radar-chart-realtime .chart-card-body canvas {
+  position: relative;
+  z-index: 2;
 }
 
 .ops-plan-radar-chart .chart-card-body {
@@ -1939,10 +2019,103 @@ table.data-table tbody tr:hover {
   max-height: 320px;
 }
 
+.ops-plan-review-board {
+  border: 1px solid #f0e2b8;
+  border-radius: 8px;
+  background: #fffef8;
+  box-shadow: inset 0 0 0 1px rgba(255, 199, 44, 0.08);
+}
+
+.ops-plan-review-board .chart-card-head {
+  padding: 8px 12px 8px;
+  border-bottom: none;
+}
+
+.ops-plan-review-board-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 12px 12px;
+}
+
+.ops-plan-review-board-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ops-plan-review-board-stack .ops-plan-review-board-body {
+  padding-bottom: 0;
+}
+
+.ops-plan-review-board-stack .ops-plan-review-board-body:last-child {
+  padding-bottom: 12px;
+}
+
+.ops-plan-review-board-body-1 {
+  grid-template-columns: 1fr;
+}
+
+.ops-plan-review-board-body-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ops-plan-review-mini-head .ops-help-tip {
+  margin-left: 4px;
+}
+
+.ops-plan-review-board .ops-plan-review-mini {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.ops-plan-review-mini {
+  border: 1px solid #efe6cf;
+  border-radius: 6px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.ops-plan-review-mini-head {
+  padding: 10px 14px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+}
+
+.ops-plan-review-mini-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-right: 10px;
+}
+
+.ops-plan-review-mini-head-row .ops-plan-view-btn {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  font-size: 12px;
+}
+
+.ops-plan-review-mini-chart {
+  min-height: 220px;
+  padding: 14px 10px 12px;
+}
+
+.ops-plan-review-mini-chart canvas {
+  max-height: 220px;
+}
+
 .ops-plan-charts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+
+.ops-plan-charts-single {
+  grid-template-columns: 1fr;
 }
 
 .ops-plan-block-trend .ops-plan-charts + .ops-plan-charts {
@@ -2549,7 +2722,14 @@ table.data-table.dash-mini-table tbody td {
     grid-template-columns: 1fr;
   }
 
-  .ops-plan-kpis-5 {
+  .ops-plan-review-board-body,
+  .ops-plan-review-board-body-1,
+  .ops-plan-review-board-body-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .ops-plan-kpis-5,
+  .ops-plan-kpis-6 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
@@ -2591,7 +2771,9 @@ table.data-table.dash-mini-table tbody td {
 
   .ops-kpi-row,
   .ops-plan-kpis-3,
+  .ops-plan-kpis-4,
   .ops-plan-kpis-5,
+  .ops-plan-kpis-6,
   .ops-plan-device-kpi-row-4,
   .ops-plan-device-kpi-row-5 {
     grid-template-columns: repeat(2, minmax(0, 1fr));

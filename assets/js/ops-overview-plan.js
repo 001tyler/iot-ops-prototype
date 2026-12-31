@@ -227,6 +227,7 @@
       rejectedAcceptTrend: [82, 79, 76, 73, 70, 67, 64],
       acceptedTrend: [5680, 5742, 5798, 5846, 5888, 5920, 5946],
       ipcAccessTrend: [95.2, 95.8, 96.1, 96.0, 96.5, 96.6, 96.8],
+      ipcAcceptTrend: [74.8, 75.6, 76.2, 76.8, 77.4, 77.9, 78.4],
       deviceAccessTrend: [89.5, 90.1, 90.4, 90.8, 91.0, 91.2, 91.5],
       ipcOnlineTrend: [93.8, 94.5, 94.1, 93.9, 94.8, 94.0, 94.2],
       deviceOnlineTrend: [86.5, 87.2, 87.0, 87.8, 88.0, 88.1, 88.3],
@@ -270,6 +271,19 @@
 
   function formatChartDate(date) {
     return date.getFullYear() + "." + pad2(date.getMonth() + 1) + "." + pad2(date.getDate());
+  }
+
+  function formatUpdateTime(date) {
+    return formatChartDate(date) + " " + pad2(date.getHours()) + ":" + pad2(date.getMinutes()) + ":" + pad2(date.getSeconds());
+  }
+
+  function updateRealtimeStamp() {
+    var pane = document.querySelector('.content-pane[data-page-id="ops-overview-plan"]');
+    if (!pane) return;
+    var text = "更新于 " + formatUpdateTime(new Date());
+    pane.querySelectorAll("[data-plan-update-time]").forEach(function (el) {
+      el.textContent = text;
+    });
   }
 
   function shiftDate(date, days) {
@@ -401,6 +415,7 @@
         rejectedAcceptTrend: c.rejectedAcceptTrend,
         acceptedTrend: c.acceptedTrend,
         ipcAccessTrend: c.ipcAccessTrend,
+        ipcAcceptTrend: c.ipcAcceptTrend,
         deviceAccessTrend: shift(c.deviceAccessTrend, meta.access, 91.5),
         ipcOnlineTrend: c.ipcOnlineTrend,
         deviceOnlineTrend: shift(c.deviceOnlineTrend, meta.online, 88.3),
@@ -532,6 +547,7 @@
         rejectedAcceptTrend: vol(c.rejectedAcceptTrend),
         acceptedTrend: vol(c.acceptedTrend),
         ipcAccessTrend: c.ipcAccessTrend.map(rate),
+        ipcAcceptTrend: c.ipcAcceptTrend.map(rate),
         deviceAccessTrend: c.deviceAccessTrend.map(rate),
         ipcOnlineTrend: c.ipcOnlineTrend.map(rate),
         deviceOnlineTrend: c.deviceOnlineTrend.map(rate),
@@ -581,6 +597,7 @@
       rejectedAcceptTrend: resizeSeries(charts.rejectedAcceptTrend, cfg.points).map(function (v) { return Math.max(0, Math.round(v)); }),
       acceptedTrend: resizeSeries(charts.acceptedTrend, cfg.points).map(function (v) { return Math.max(0, Math.round(v)); }),
       ipcAccessTrend: resizeSeries(charts.ipcAccessTrend, cfg.points),
+      ipcAcceptTrend: resizeSeries(charts.ipcAcceptTrend, cfg.points),
       deviceAccessTrend: resizeSeries(charts.deviceAccessTrend, cfg.points),
       ipcOnlineTrend: resizeSeries(charts.ipcOnlineTrend, cfg.points),
       deviceOnlineTrend: resizeSeries(charts.deviceOnlineTrend, cfg.points),
@@ -691,6 +708,7 @@
         rejectedAcceptTrend: scaleWork(NATIONAL.charts.rejectedAcceptTrend, meta.factor),
         acceptedTrend: scaleWork(NATIONAL.charts.acceptedTrend, meta.factor),
         ipcAccessTrend: scaleSeries(NATIONAL.charts.ipcAccessTrend, -0.5 + seed * 0.05),
+        ipcAcceptTrend: scaleSeries(NATIONAL.charts.ipcAcceptTrend, -0.8 + seed * 0.06),
         deviceAccessTrend: scaleSeries(NATIONAL.charts.deviceAccessTrend, -0.9 + seed * 0.05),
         ipcOnlineTrend: jitter(scaleSeries(NATIONAL.charts.ipcOnlineTrend, -0.7), 0.15),
         deviceOnlineTrend: jitter(scaleSeries(NATIONAL.charts.deviceOnlineTrend, -1.1), 0.2),
@@ -747,6 +765,7 @@
         rejectedAcceptTrend: [0, 0, 0, 0, 0, 0, 0],
         acceptedTrend: [1, 1, 1, 1, 1, 1, 1],
         ipcAccessTrend: jitter(scaleSeries(market.charts.ipcAccessTrend, 0.1), 0.25),
+        ipcAcceptTrend: jitter(scaleSeries(market.charts.ipcAcceptTrend, 0.2), 0.3),
         deviceAccessTrend: jitter(scaleSeries(market.charts.deviceAccessTrend, 0.08), 0.3),
         ipcOnlineTrend: jitter(scaleSeries(market.charts.ipcOnlineTrend, -0.15), 0.35),
         deviceOnlineTrend: jitter(scaleSeries(market.charts.deviceOnlineTrend, -0.2), 0.4),
@@ -768,10 +787,20 @@
     return buildMarketData(currentScope);
   }
 
+  function ipcDeployedCount(total, accessRate) {
+    var safeTotal = Math.max(0, Math.round(Number(total) || 0));
+    return Math.max(0, Math.min(safeTotal, Math.round(safeTotal * (Number(accessRate) || 0) / 100)));
+  }
+
   function deployedTotalText(total, accessRate) {
     var safeTotal = Math.max(0, Math.round(Number(total) || 0));
-    var deployed = Math.max(0, Math.min(safeTotal, Math.round(safeTotal * (Number(accessRate) || 0) / 100)));
+    var deployed = ipcDeployedCount(total, accessRate);
     return formatNum(deployed) + "/" + formatNum(safeTotal);
+  }
+
+  function ipcOnlineCount(total, accessRate, onlineRate) {
+    var deployed = ipcDeployedCount(total, accessRate);
+    return Math.max(0, Math.min(deployed, Math.round(deployed * (Number(onlineRate) || 0) / 100)));
   }
 
   function deviceAcceptMeta() {
@@ -822,25 +851,50 @@
     if (el) el.innerHTML = formatPct(value) + '<span class="ops-kpi-unit">%</span>';
   }
 
+  function syncDeviceTypeTabs() {
+    var root = $("ops-device-type-tabs");
+    if (!root) return;
+    root.querySelectorAll(".ops-scope-tab[data-device-type]").forEach(function (tab) {
+      var active = tab.getAttribute("data-device-type") === currentDeviceType;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+    });
+  }
+
+  function onDeviceTypeChange(type) {
+    var next = type || "all";
+    if (next === currentDeviceType) return;
+    currentDeviceType = next;
+    refreshDashboard();
+  }
+
   function updateKpi(data) {
     $("ops-kpi-ipc-count").textContent = deployedTotalText(data.kpi.ipcCount, data.kpi.ipcAccess);
     $("ops-kpi-ipc-count-sub").textContent = data.kpi.ipcCountSub;
     $("ops-kpi-ipc-access").innerHTML = formatPct(data.kpi.ipcAccess) + '<span class="ops-kpi-unit">%</span>';
-    $("ops-kpi-ipc-access-sub").innerHTML = trendHtml(data.kpi.ipcAccessDelta);
+    setKpiText(
+      "ops-kpi-ipc-online-count",
+      formatNum(ipcOnlineCount(data.kpi.ipcCount, data.kpi.ipcAccess, data.kpi.ipcOnline))
+    );
     $("ops-kpi-ipc-online").innerHTML = formatPct(data.kpi.ipcOnline) + '<span class="ops-kpi-unit">%</span>';
-    $("ops-kpi-ipc-online-sub").innerHTML = trendHtml(data.kpi.ipcOnlineDelta);
     var deviceTotal = Math.max(0, Math.round(Number(data.kpi.deviceCount) || 0));
     var deviceAccessed = Math.max(0, Math.min(deviceTotal, Math.round(deviceTotal * (Number(data.kpi.deviceAccess) || 0) / 100)));
     var acceptMeta = deviceAcceptMeta();
     var deviceAccepted = Math.max(0, Math.min(deviceTotal, Math.round(deviceTotal * acceptMeta.acceptedRate / 100)));
     setKpiText("ops-kpi-device-total", formatNum(deviceTotal));
-    setKpiText("ops-kpi-device-total-sub", currentStoreId ? "" : data.kpi.deviceCountSub);
     setKpiText("ops-kpi-device-accessed", formatNum(deviceAccessed));
     setKpiText("ops-kpi-device-unaccessed", formatNum(Math.max(0, deviceTotal - deviceAccessed)));
     setKpiText("ops-kpi-device-accepted", formatNum(deviceAccepted));
     setKpiText("ops-kpi-device-unaccepted", formatNum(Math.max(0, deviceTotal - deviceAccepted)));
     setKpiShareBar("ops-kpi-access-bar-on", "ops-kpi-access-bar-off", deviceAccessed, Math.max(0, deviceTotal - deviceAccessed));
     setKpiShareBar("ops-kpi-accept-bar-on", "ops-kpi-accept-bar-off", deviceAccepted, Math.max(0, deviceTotal - deviceAccepted));
+    var storeTaskTotal =
+      Math.max(0, Math.round(Number(data.kpi.pendingDeployStores) || 0)) +
+      Math.max(0, Math.round(Number(data.kpi.pendingAcceptStores) || 0)) +
+      Math.max(0, Math.round(Number(data.kpi.acceptedStores) || 0)) +
+      Math.max(0, Math.round(Number(data.kpi.deferredAcceptStores) || 0)) +
+      Math.max(0, Math.round(Number(data.kpi.rejectedAcceptStores) || 0));
+    setKpiText("ops-kpi-store-deploy-total", formatNum(storeTaskTotal));
     $("ops-kpi-store-pending").textContent = formatNum(data.kpi.pendingDeployStores);
     $("ops-kpi-store-accepting").textContent = formatNum(data.kpi.pendingAcceptStores);
     $("ops-kpi-store-deferred").textContent = formatNum(data.kpi.deferredAcceptStores);
@@ -1032,8 +1086,8 @@
     for (var i = 0; i < accessSeries.length; i++) {
       var access = clampPct(accessSeries[i]);
       var onlineRate = clampPct(onlineSeries[i]);
-      var onlineShare = Math.min(onlineRate, access);
-      var offlineShare = Math.max(0, access - onlineShare);
+      var onlineShare = roundPct((access * onlineRate) / 100);
+      var offlineShare = roundPct(Math.max(0, access - onlineShare));
       var unaccessShare = Math.max(0, 100 - access);
       online.push(roundPct(onlineShare));
       offline.push(roundPct(offlineShare));
@@ -1140,15 +1194,15 @@
     return opts;
   }
 
-  function createIpcCheckStackChart(id, uncheckedSeries, repairSeries, failSeries, xLabels) {
+  function createIpcCheckStackChart(id, repairSeries, failSeries, xLabels) {
     var canvas = $(id);
     if (!canvas || typeof Chart === "undefined") return;
     destroyChart(id);
     var stackedMax = 0;
-    for (var i = 0; i < uncheckedSeries.length; i++) {
+    for (var i = 0; i < repairSeries.length; i++) {
       stackedMax = Math.max(
         stackedMax,
-        (Number(uncheckedSeries[i]) || 0) + (Number(repairSeries[i]) || 0) + (Number(failSeries[i]) || 0)
+        (Number(repairSeries[i]) || 0) + (Number(failSeries[i]) || 0)
       );
     }
     var step = integerCountStep(Math.max(1, Math.ceil(stackedMax * 1.08)));
@@ -1158,8 +1212,7 @@
       data: {
         labels: xLabels,
         datasets: [
-          areaSet("尚未自检", uncheckedSeries, PALETTE.blue.line, gradientFill(PALETTE.blue), "origin"),
-          areaSet("已修复", repairSeries, PALETTE.teal.line, gradientFill(PALETTE.teal), "-1"),
+          areaSet("修复成功", repairSeries, PALETTE.teal.line, gradientFill(PALETTE.teal), "origin"),
           areaSet("修复失败", failSeries, PALETTE.coral.line, gradientFill(PALETTE.coral), "-1"),
         ],
       },
@@ -1187,52 +1240,97 @@
     var opts = deviceCountStackOptions(totalSeries, yMax, countLabel);
     opts.scales.x.stacked = false;
     opts.scales.y.stacked = false;
+    var dataset = areaSet(label, series, color, fill, "origin");
+    delete dataset.stack;
     chartInstances[id] = new Chart(canvas, {
       type: "line",
       data: {
         labels: xLabels,
-        datasets: [areaSet(label, series, color, fill, "origin")],
+        datasets: [dataset],
       },
       options: opts,
     });
   }
 
-  function createIssueStackChart(idOffline, idUnactivated, countSeries, accessSeries, onlineSeries, countLabel, xLabels) {
-    var share = buildStatusShare(accessSeries, onlineSeries);
-    var offlineSeries = shareToCountSeries(countSeries, share.offline);
-    var unactivatedSeries = shareToCountSeries(countSeries, share.unaccess);
-    createDeviceCountTrendChart(
-      idOffline,
-      "离线",
-      offlineSeries,
-      countSeries,
-      PALETTE.coral.line,
-      gradientFill(PALETTE.coral),
-      countLabel,
-      xLabels
-    );
-    createDeviceCountTrendChart(
-      idUnactivated,
-      "未激活",
-      unactivatedSeries,
-      countSeries,
-      PALETTE.blue.line,
-      gradientFill(PALETTE.blue),
-      countLabel,
-      xLabels
-    );
+  function splitCountByRate(totalSeries, rateSeries) {
+    var yes = [];
+    var no = [];
+    for (var i = 0; i < totalSeries.length; i++) {
+      var total = Math.max(0, Math.round(Number(totalSeries[i]) || 0));
+      var matched = Math.max(0, Math.min(total, Math.round((total * clampPct(rateSeries[i])) / 100)));
+      yes.push(matched);
+      no.push(total - matched);
+    }
+    return { yes: yes, no: no };
   }
 
-  function createIpcCountStackChart(id, countSeries, accessSeries, onlineSeries, xLabels) {
+  function pctSeriesBounds(series) {
+    if (!series.length) return [0, 100];
+    var min = Math.min.apply(null, series.map(clampPct));
+    var max = Math.max.apply(null, series.map(clampPct));
+    var span = Math.max(max - min, 2);
+    var pad = Math.max(0.6, span * 0.35);
+    return [
+      Math.max(0, roundPct(min - pad)),
+      Math.min(100, roundPct(max + pad)),
+    ];
+  }
+
+  function accessPctSeries(accessSeries) {
+    return accessSeries.map(function (value) {
+      return roundPct(clampPct(value));
+    });
+  }
+
+  function createRateTrendChart(id, label, pctSeries, countSeries, totalSeries, tone, xLabels, totalLabel) {
+    var footerLabel = totalLabel || "工控机总数";
     var canvas = $(id);
     if (!canvas || typeof Chart === "undefined") return;
     destroyChart(id);
-    var share = buildStatusShare(accessSeries, onlineSeries);
-    var offlineSeries = shareToCountSeries(countSeries, share.offline);
-    var disconnectedSeries = shareToCountSeries(countSeries, share.unaccess);
+    var bounds = pctSeriesBounds(pctSeries);
+    var opts = baseOptions("%");
+    opts.scales.y.beginAtZero = false;
+    opts.scales.y.min = bounds[0];
+    opts.scales.y.max = bounds[1];
+    opts.scales.y.ticks.callback = function (value) {
+      return value + "%";
+    };
+    opts.plugins.legend.position = "bottom";
+    opts.plugins.legend.align = "center";
+    opts.plugins.legend.labels.usePointStyle = true;
+    opts.plugins.legend.labels.pointStyle = "circle";
+    opts.plugins.legend.labels.boxWidth = 8;
+    opts.plugins.legend.labels.boxHeight = 8;
+    opts.plugins.tooltip.callbacks = {
+      label: function (ctx) {
+        var pct = Number(ctx.raw) || 0;
+        var count = Number(countSeries[ctx.dataIndex]) || 0;
+        return label + "：" + pct.toFixed(1) + "%（" + formatNum(count) + "台）";
+      },
+      footer: function (items) {
+        if (!items.length) return "";
+        return footerLabel + " " + formatNum(Number(totalSeries[items[0].dataIndex]) || 0) + "台";
+      },
+    };
+    var dataset = areaSet(label, pctSeries, tone.line, gradientFill(tone), "origin");
+    delete dataset.stack;
+    chartInstances[id] = new Chart(canvas, {
+      type: "line",
+      data: {
+        labels: xLabels,
+        datasets: [dataset],
+      },
+      options: opts,
+    });
+  }
+
+  function createDualCountStackChart(id, firstLabel, firstSeries, firstTone, secondLabel, secondSeries, secondTone, totalSeries, totalLabel, xLabels) {
+    var canvas = $(id);
+    if (!canvas || typeof Chart === "undefined") return;
+    destroyChart(id);
     var stackedMax = 0;
-    for (var i = 0; i < offlineSeries.length; i++) {
-      stackedMax = Math.max(stackedMax, (offlineSeries[i] || 0) + (disconnectedSeries[i] || 0));
+    for (var i = 0; i < firstSeries.length; i++) {
+      stackedMax = Math.max(stackedMax, (Number(firstSeries[i]) || 0) + (Number(secondSeries[i]) || 0));
     }
     var step = integerCountStep(Math.max(1, Math.ceil(stackedMax * 1.08)));
     var yMax = Math.max(step, Math.ceil((stackedMax * 1.08) / step) * step);
@@ -1241,18 +1339,98 @@
       data: {
         labels: xLabels,
         datasets: [
-          areaSet("离线", offlineSeries, PALETTE.coral.line, gradientFill(PALETTE.coral), "origin"),
-          areaSet("未激活", disconnectedSeries, PALETTE.blue.line, gradientFill(PALETTE.blue), "-1"),
+          areaSet(firstLabel, firstSeries, firstTone.line, gradientFill(firstTone), "origin"),
+          areaSet(secondLabel, secondSeries, secondTone.line, gradientFill(secondTone), "-1"),
         ],
       },
-      options: deviceCountStackOptions(countSeries, yMax, "工控机总数"),
+      options: deviceCountStackOptions(totalSeries, yMax, totalLabel),
     });
+  }
+
+  function renderDeviceDeployReviewCharts(charts, xLabels) {
+    var deploy = splitCountByRate(charts.deviceCountTrend, charts.deviceAccessTrend);
+    var deployedPct = accessPctSeries(charts.deviceAccessTrend);
+    var undeployedPct = deployedPct.map(function (value) {
+      return roundPct(100 - value);
+    });
+    createRateTrendChart(
+      "ops-chart-device-deploy-on",
+      "已部署占比",
+      deployedPct,
+      deploy.yes,
+      charts.deviceCountTrend,
+      PALETTE.blue,
+      xLabels,
+      "设备总数"
+    );
+    createRateTrendChart(
+      "ops-chart-device-deploy-off",
+      "未部署占比",
+      undeployedPct,
+      deploy.no,
+      charts.deviceCountTrend,
+      PALETTE.coral,
+      xLabels,
+      "设备总数"
+    );
+  }
+
+  function renderIpcReviewCharts(charts, xLabels) {
+    var deploy = splitCountByRate(charts.ipcCountTrend, charts.ipcAccessTrend);
+    var online = [];
+    for (var i = 0; i < deploy.yes.length; i++) {
+      var deployed = deploy.yes[i];
+      var onlineCount = Math.max(0, Math.min(deployed, Math.round((deployed * clampPct(charts.ipcOnlineTrend[i])) / 100)));
+      online.push(onlineCount);
+    }
+    var deployedPct = accessPctSeries(charts.ipcAccessTrend);
+    var undeployedPct = deployedPct.map(function (value) {
+      return roundPct(100 - value);
+    });
+    createRateTrendChart(
+      "ops-chart-ipc-deploy-on",
+      "已部署占比",
+      deployedPct,
+      deploy.yes,
+      charts.ipcCountTrend,
+      PALETTE.blue,
+      xLabels
+    );
+    createRateTrendChart(
+      "ops-chart-ipc-deploy-off",
+      "未部署占比",
+      undeployedPct,
+      deploy.no,
+      charts.ipcCountTrend,
+      PALETTE.coral,
+      xLabels
+    );
+    createRateTrendChart(
+      "ops-chart-ipc-health-online",
+      "在线占比",
+      accessPctSeries(charts.ipcOnlineTrend),
+      online,
+      deploy.yes,
+      PALETTE.teal,
+      xLabels,
+      "已部署工控机"
+    );
+  }
+
+  function renderIpcHealthCheckChart(xLabels) {
+    createIpcCheckStackChart(
+      "ops-chart-ipc-health-check",
+      scaleExtraCount(EXTRA_SERIES.ipcCheckRepair),
+      scaleExtraCount(EXTRA_SERIES.ipcRepairFail),
+      xLabels
+    );
   }
 
   function renderCharts(charts) {
     var xLabels = getTimeConfig().labels;
-    createIpcCountStackChart("chart-ipc-analysis", charts.ipcCountTrend, charts.ipcAccessTrend, charts.ipcOnlineTrend, xLabels);
-    createIssueStackChart("chart-device-offline", "chart-device-unactivated", charts.deviceCountTrend, charts.deviceAccessTrend, charts.deviceOnlineTrend, "设备总数", xLabels);
+    renderIpcReviewCharts(charts, xLabels);
+    renderDeviceDeployReviewCharts(charts, xLabels);
+    renderDeviceOfflineTrendCharts();
     var storeMax = Math.max.apply(null, charts.pendingAcceptTrend.concat(charts.pendingDeployTrend));
     createLineChart(
       "chart-store-deploy-trend",
@@ -1443,6 +1621,15 @@
     });
   }
 
+  function radarPointRadiiForCanvas(canvas) {
+    var realtime = canvas && canvas.closest && canvas.closest(".ops-plan-radar-chart-realtime");
+    var activeR = realtime ? 5 : 5;
+    var dimR = realtime ? 3 : 3;
+    return RADAR_DEVICES.map(function (_, index) {
+      return radarDeviceActive(index) ? activeR : dimR;
+    });
+  }
+
   function radarLabelFont(active, weight) {
     var size = active ? 13 : 12;
     var family = (typeof Chart !== "undefined" && Chart.defaults && Chart.defaults.font && Chart.defaults.font.family) || "sans-serif";
@@ -1469,12 +1656,25 @@
         var pctFont = nameFont;
         ctx.font = nameFont;
         var nameWidth = ctx.measureText(name).width;
-        ctx.fillStyle = active ? "#1a1a1a" : "#c5c5c5";
+        var onRealtime = !!(chart.canvas && chart.canvas.closest && chart.canvas.closest(".ops-plan-radar-chart-realtime"));
+        ctx.fillStyle = active ? "#000000" : "#c8b89a";
         ctx.fillText(name, box.left, (box.top + box.bottom) / 2);
         ctx.font = pctFont;
-        ctx.fillStyle = active ? "#999999" : "#d0d0d0";
+        ctx.fillStyle = active ? (onRealtime ? "#8a7d68" : "#9a8468") : "#d9cdb8";
         ctx.fillText(pct, box.left + nameWidth, (box.top + box.bottom) / 2);
       }
+      ctx.restore();
+    },
+  };
+
+  var realtimeRadarBgPlugin = {
+    id: "realtimeRadarBg",
+    beforeDraw: function (chart) {
+      var ctx = chart.ctx;
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-over";
+      ctx.fillStyle = "#fff8e1";
+      ctx.fillRect(0, 0, chart.width, chart.height);
       ctx.restore();
     },
   };
@@ -1484,6 +1684,27 @@
     if (!canvas || typeof Chart === "undefined") return;
     destroyChart(id);
     var filtering = currentDeviceType !== "all";
+    var isRealtimeRadar = !!(canvas.closest && canvas.closest(".ops-plan-radar-chart-realtime"));
+    var radarPlugins = [radarHighlightPlugin, radarRateLabelPlugin];
+    if (isRealtimeRadar) {
+      radarPlugins.unshift(realtimeRadarBgPlugin);
+    }
+    var areaFill = filtering ? dimFill : fill;
+    var lineColor = filtering ? dimBorder : tone.line;
+    var borderW = 2;
+    var pointBorder = radarPointColors("#fff", "rgba(255, 255, 255, 0.4)");
+    var gridColor = "rgba(228, 205, 158, 0.42)";
+    var tickColor = "#b8a078";
+    if (isRealtimeRadar) {
+      borderW = 2;
+      pointBorder = radarPointColors("#fff", "rgba(255, 255, 255, 0.65)");
+      gridColor = "rgba(200, 175, 130, 0.4)";
+      tickColor = "#c4a878";
+      if (!filtering) {
+        lineColor = tone.line;
+        areaFill = fill;
+      }
+    }
     chartInstances[id] = new Chart(canvas, {
       type: "radar",
       data: {
@@ -1495,17 +1716,17 @@
             label: label,
             data: values,
             highlightColor: tone.line,
-            borderColor: filtering ? dimBorder : tone.line,
-            backgroundColor: filtering ? dimFill : fill,
+            borderColor: lineColor,
+            backgroundColor: areaFill,
             pointBackgroundColor: radarPointColors(tone.line, dimPoint),
-            pointBorderColor: radarPointColors("#fff", "rgba(255, 255, 255, 0.4)"),
-            pointRadius: radarPointRadii(),
-            pointHoverRadius: 6,
-            borderWidth: 2,
+            pointBorderColor: pointBorder,
+            pointRadius: isRealtimeRadar ? radarPointRadiiForCanvas(canvas) : radarPointRadii(),
+            pointHoverRadius: 7,
+            borderWidth: borderW,
           },
         ],
       },
-      plugins: [radarHighlightPlugin, radarRateLabelPlugin],
+      plugins: radarPlugins,
       options: {
         responsive: true,
         maintainAspectRatio: false,
@@ -1531,14 +1752,14 @@
             ticks: {
               stepSize: 20,
               backdropColor: "transparent",
-              color: "#999",
-              font: { size: 11 },
+              color: tickColor,
+              font: { size: 11, weight: isRealtimeRadar ? "500" : "400" },
               callback: function (value) {
                 return value + "%";
               },
             },
-            grid: { color: "#ececec" },
-            angleLines: { color: "#ececec" },
+            grid: { color: gridColor, lineWidth: 1 },
+            angleLines: { color: gridColor, lineWidth: 1 },
             pointLabels: {
               color: "transparent",
               font: function (ctx) {
@@ -1555,25 +1776,30 @@
 
   function renderDeviceRadarChart() {
     var rates = radarRateSeries();
+    var radarDimBorder = "rgba(196, 175, 130, 0.55)";
+    var radarDimFill = "rgba(255, 248, 228, 0.45)";
+    var radarDimPoint = "rgba(196, 175, 130, 0.5)";
+    var accessRealtimeTone = { line: "#D4B86A" };
+    var onlineRealtimeTone = { line: "#EDB07A" };
     renderRadarChart(
       "ops-chart-device-access-radar",
       "接入率",
       rates.map(function (item) { return Math.round(item.access * 10) / 10; }),
-      PALETTE.blue,
-      "rgba(255, 199, 44, 0.38)",
-      "rgba(255, 199, 44, 0.20)",
-      "rgba(255, 199, 44, 0.08)",
-      "rgba(255, 199, 44, 0.26)"
+      accessRealtimeTone,
+      radarDimBorder,
+      "rgba(212, 184, 106, 0.22)",
+      radarDimFill,
+      radarDimPoint
     );
     renderRadarChart(
       "ops-chart-device-online-radar",
       "在线率",
       rates.map(function (item) { return Math.round(item.online * 10) / 10; }),
-      PALETTE.coral,
-      "rgba(232, 90, 74, 0.34)",
-      "rgba(232, 90, 74, 0.18)",
-      "rgba(232, 90, 74, 0.08)",
-      "rgba(232, 90, 74, 0.24)"
+      onlineRealtimeTone,
+      radarDimBorder,
+      "rgba(237, 176, 122, 0.2)",
+      radarDimFill,
+      radarDimPoint
     );
   }
 
@@ -1589,6 +1815,7 @@
     ratioMismatch: [9, 11, 8, 13, 10, 9, 12],
     wirelessOffline: [4320, 4480, 4210, 4560, 4390, 4280, 4510],
     wiredOffline: [10240, 10680, 9980, 10920, 10460, 10180, 10750],
+    allDeviceOffline: [14560, 15160, 14190, 15580, 14850, 14460, 15260],
     wirelessOnlineRate: [94.2, 94.6, 94.8, 95.0, 95.1, 95.3, 95.4],
     wiredOnlineRate: [93.6, 93.8, 93.9, 94.1, 94.2, 94.3, 94.4],
   };
@@ -1841,13 +2068,7 @@
   function renderExtraCharts() {
     if (typeof Chart === "undefined") return;
     var line = { fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 };
-    createIpcCheckStackChart(
-      "ops-chart-ipc-check",
-      scaleExtraCount(EXTRA_SERIES.ipcUnchecked),
-      scaleExtraCount(EXTRA_SERIES.ipcCheckRepair),
-      scaleExtraCount(EXTRA_SERIES.ipcRepairFail),
-      getTimeConfig().labels
-    );
+    renderIpcHealthCheckChart(getTimeConfig().labels);
     var ratio = $("ops-chart-ratio");
     if (ratio) {
       destroyChart("ops-chart-ratio");
@@ -1858,26 +2079,11 @@
         data: {
           labels: getTimeConfig().labels,
           datasets: [
-            Object.assign({ label: "倍率未配置", data: scaleExtraSeries(EXTRA_SERIES.ratioUnmaintained, true), borderColor: PALETTE.orange.line, backgroundColor: "rgba(255, 179, 71, 0.14)" }, line),
-            Object.assign({ label: "验收倍率与配置不一致", data: scaleExtraSeries(EXTRA_SERIES.ratioMismatch, true), borderColor: PALETTE.coral.line, backgroundColor: "rgba(232, 90, 74, 0.14)" }, line),
+            Object.assign({ label: "倍率与配置不一致", data: scaleExtraSeries(EXTRA_SERIES.ratioMismatch, true), borderColor: PALETTE.coral.line, backgroundColor: "rgba(232, 90, 74, 0.14)" }, line),
           ],
         },
         options: ratioOpts,
       });
-    }
-    var showWireless = currentDeviceType === "all" || currentDeviceType === "fridge";
-    var showWired = currentDeviceType === "all" || currentDeviceType !== "fridge";
-    togglePlanChartCard("trend-wireless", showWireless);
-    togglePlanChartCard("trend-wired", showWired);
-    if (showWireless) {
-      renderDeviceCountTrendChart("ops-chart-wireless", "wireless", EXTRA_SERIES.wirelessOffline);
-    } else {
-      destroyChart("ops-chart-wireless");
-    }
-    if (showWired) {
-      renderDeviceCountTrendChart("ops-chart-wired", "wired", EXTRA_SERIES.wiredOffline);
-    } else {
-      destroyChart("ops-chart-wired");
     }
     renderStabilityTrend();
   }
@@ -1955,6 +2161,24 @@
       },
     };
     return opts;
+  }
+
+  function renderDeviceOfflineTrendCharts() {
+    var showWireless = currentDeviceType === "all" || currentDeviceType === "fridge";
+    var showWired = currentDeviceType === "all" || currentDeviceType !== "fridge";
+    togglePlanChartCard("trend-wireless", showWireless);
+    togglePlanChartCard("trend-wired", showWired);
+    renderDeviceCountTrendChart("chart-device-offline", "all", EXTRA_SERIES.allDeviceOffline);
+    if (showWireless) {
+      renderDeviceCountTrendChart("ops-chart-wireless", "wireless", EXTRA_SERIES.wirelessOffline);
+    } else {
+      destroyChart("ops-chart-wireless");
+    }
+    if (showWired) {
+      renderDeviceCountTrendChart("ops-chart-wired", "wired", EXTRA_SERIES.wiredOffline);
+    } else {
+      destroyChart("ops-chart-wired");
+    }
   }
 
   function renderDeviceCountTrendChart(id, kind, offlineBase) {
@@ -2264,7 +2488,9 @@
   }
 
   function refreshDashboard() {
+    syncDeviceTypeTabs();
     var data = applyDeviceType(applyStoreType(resolveData()));
+    updateRealtimeStamp();
     updateKpi(data);
     updateChartMetaTexts();
     filterStabilityCards();
@@ -2373,12 +2599,14 @@
     if (customStartInput) customStartInput.addEventListener("change", onCustomDateChange);
     if (customEndInput) customEndInput.addEventListener("change", onCustomDateChange);
 
-    var deviceSelect = $("ops-device-type-select");
-    if (deviceSelect) {
-      deviceSelect.addEventListener("change", function () {
-        currentDeviceType = deviceSelect.value || "all";
-        refreshDashboard();
+    var deviceTypeTabs = $("ops-device-type-tabs");
+    if (deviceTypeTabs) {
+      deviceTypeTabs.addEventListener("click", function (e) {
+        var tab = e.target.closest(".ops-scope-tab[data-device-type]");
+        if (!tab) return;
+        onDeviceTypeChange(tab.getAttribute("data-device-type"));
       });
+      syncDeviceTypeTabs();
     }
 
     function jumpOfflineRecords(category, status) {
@@ -2402,24 +2630,10 @@
       return (DEVICE_TYPE_META[currentDeviceType] && DEVICE_TYPE_META[currentDeviceType].label) || "iot";
     }
 
-    var ipcOfflineView = $("ops-ipc-offline-view");
-    if (ipcOfflineView) {
-      ipcOfflineView.addEventListener("click", function () {
-        jumpOfflineRecords("工控机", "offline_unactivated");
-      });
-    }
-
     var deviceOfflineView = $("ops-device-offline-view");
     if (deviceOfflineView) {
       deviceOfflineView.addEventListener("click", function () {
         jumpOfflineRecords(currentIotCategory(), "offline");
-      });
-    }
-
-    var deviceUnactivatedView = $("ops-device-unactivated-view");
-    if (deviceUnactivatedView) {
-      deviceUnactivatedView.addEventListener("click", function () {
-        jumpOfflineRecords(currentIotCategory(), "unactivated");
       });
     }
 

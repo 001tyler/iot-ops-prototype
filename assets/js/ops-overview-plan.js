@@ -869,8 +869,11 @@
   }
 
   function updateKpi(data) {
-    $("ops-kpi-ipc-count").textContent = deployedTotalText(data.kpi.ipcCount, data.kpi.ipcAccess);
-    $("ops-kpi-ipc-count-sub").textContent = data.kpi.ipcCountSub;
+    var ipcTotal = Math.max(0, Math.round(Number(data.kpi.ipcCount) || 0));
+    var ipcDeployed = ipcDeployedCount(data.kpi.ipcCount, data.kpi.ipcAccess);
+    setKpiText("ops-kpi-ipc-total", formatNum(ipcTotal));
+    setKpiText("ops-kpi-ipc-deployed", formatNum(ipcDeployed));
+    setKpiText("ops-kpi-ipc-total-sub", data.kpi.ipcCountSub || "");
     $("ops-kpi-ipc-access").innerHTML = formatPct(data.kpi.ipcAccess) + '<span class="ops-kpi-unit">%</span>';
     setKpiText(
       "ops-kpi-ipc-online-count",

@@ -1610,6 +1610,17 @@ table.data-table tbody tr:hover {
   color: #999;
 }
 
+.ops-plan-chart-load-issue {
+  margin: 12px 16px 0;
+  padding: 10px 14px;
+  border-radius: 4px;
+  border: 1px solid #f0c2c2;
+  background: #fff5f5;
+  color: #a8071a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .ops-plan-modules {
   display: flex;
   flex-direction: column;

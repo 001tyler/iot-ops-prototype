@@ -3,18 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script>
-    (function () {
-      var host = location.hostname || "";
-      if (host.slice(-10) === "github.io" && location.pathname.indexOf("iot-ops-prototype") !== -1) {
-        var base = document.createElement("base");
-        base.href = "/iot-ops-prototype/";
-        document.head.appendChild(base);
-      }
-    })();
-  </script>
   <title>McD BOSS · IoT 报警规则配置</title>
-  <link rel="stylesheet" href="./assets/css/common.css" />
+  <link rel="stylesheet" href="assets/css/common.css" />
 </head>
 <body>
   <div class="app">
@@ -1755,13 +1745,25 @@
     </div>
   </div>
 
-  <script src="./assets/js/chart.umd.min.js"></script>
-  <script src="./assets/js/ops-overview.js"></script>
-  <script src="./assets/js/ops-overview-plan.js"></script>
-  <script src="./assets/js/ops-offline-records.js"></script>
-  <script src="./assets/js/ops-direct-order.js"></script>
-  <script src="./assets/js/ops-item-manage.js"></script>
-  <script src="./assets/js/ops-work-order.js"></script>
-  <script src="./assets/js/app.js"></script>
+  <script>
+    (function () {
+      var host = location.hostname || "";
+      var prefix = host.slice(-10) === "github.io" ? "/iot-ops-prototype/" : "";
+      window.__BOSS_PROTO_PREFIX__ = prefix;
+      var scripts = [
+        "assets/js/chart.umd.min.js",
+        "assets/js/ops-overview.js",
+        "assets/js/ops-overview-plan.js",
+        "assets/js/ops-offline-records.js",
+        "assets/js/ops-direct-order.js",
+        "assets/js/ops-item-manage.js",
+        "assets/js/ops-work-order.js",
+        "assets/js/app.js",
+      ];
+      for (var i = 0; i < scripts.length; i++) {
+        document.write('<script src="' + prefix + scripts[i] + '"><\/script>');
+      }
+    })();
+  </script>
 </body>
 </html>

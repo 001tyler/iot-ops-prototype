@@ -1429,37 +1429,76 @@
     );
   }
 
+  function runPlanChartTask(name, task) {
+    try {
+      task();
+    } catch (err) {
+      if (typeof console !== "undefined" && console.error) {
+        console.error("Plan chart task failed: " + name, err);
+      }
+    }
+  }
+
+  function showPlanChartLoadIssue(show) {
+    var pane = document.querySelector('.content-pane[data-page-id="ops-overview-plan"]');
+    if (!pane) return;
+    var host = pane.querySelector(".ops-plan-modules");
+    if (!host) return;
+    var el = pane.querySelector(".ops-plan-chart-load-issue");
+    if (!show) {
+      if (el) el.remove();
+      return;
+    }
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "ops-plan-chart-load-issue";
+      el.setAttribute("role", "alert");
+      el.textContent = "图表库未加载成功，请强制刷新页面（Ctrl+F5）。若仍无图，请检查网络是否能访问 GitHub Pages。";
+      host.parentNode.insertBefore(el, host);
+    }
+  }
+
   function renderCharts(charts) {
     var xLabels = getTimeConfig().labels;
-    renderIpcReviewCharts(charts, xLabels);
-    renderDeviceDeployReviewCharts(charts, xLabels);
-    renderDeviceOfflineTrendCharts();
+    runPlanChartTask("ipc-review", function () {
+      renderIpcReviewCharts(charts, xLabels);
+    });
+    runPlanChartTask("device-deploy-review", function () {
+      renderDeviceDeployReviewCharts(charts, xLabels);
+    });
+    runPlanChartTask("device-offline", function () {
+      renderDeviceOfflineTrendCharts();
+    });
     var storeMax = Math.max.apply(null, charts.pendingAcceptTrend.concat(charts.pendingDeployTrend));
-    createLineChart(
-      "chart-store-deploy-trend",
-      [
-        { label: "待部署任务", data: charts.pendingDeployTrend, borderColor: PALETTE.orange.line, backgroundColor: "rgba(255, 179, 71, 0.14)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
-        { label: "待验收任务", data: charts.pendingAcceptTrend, borderColor: PALETTE.blue.line, backgroundColor: "rgba(255, 199, 44, 0.16)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
-      ],
-      0,
-      Math.max(1, Math.ceil(storeMax * 1.08)),
-      "个",
-      xLabels,
-      true
-    );
+    runPlanChartTask("store-deploy-trend", function () {
+      createLineChart(
+        "chart-store-deploy-trend",
+        [
+          { label: "待部署任务", data: charts.pendingDeployTrend, borderColor: PALETTE.orange.line, backgroundColor: "rgba(255, 179, 71, 0.14)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+          { label: "待验收任务", data: charts.pendingAcceptTrend, borderColor: PALETTE.blue.line, backgroundColor: "rgba(255, 199, 44, 0.16)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+        ],
+        0,
+        Math.max(1, Math.ceil(storeMax * 1.08)),
+        "个",
+        xLabels,
+        true
+      );
+    });
     var exceptionSeries = charts.deferredAcceptTrend.concat(charts.rejectedAcceptTrend);
     var exceptionMax = Math.max.apply(null, exceptionSeries);
-    createLineChart(
-      "chart-deferred-accept-trend",
-      [
-        { label: "暂缓验收任务", data: charts.deferredAcceptTrend, borderColor: PALETTE.purple.line, backgroundColor: "rgba(240, 138, 122, 0.14)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
-        { label: "验收不通过任务", data: charts.rejectedAcceptTrend, borderColor: PALETTE.coral.line, backgroundColor: "rgba(232, 90, 74, 0.14)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
-      ],
-      0,
-      Math.max(1, Math.ceil(exceptionMax * 1.08)),
-      "个",
-      xLabels
-    );
+    runPlanChartTask("store-exception-trend", function () {
+      createLineChart(
+        "chart-deferred-accept-trend",
+        [
+          { label: "暂缓验收任务", data: charts.deferredAcceptTrend, borderColor: PALETTE.purple.line, backgroundColor: "rgba(240, 138, 122, 0.14)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+          { label: "验收不通过任务", data: charts.rejectedAcceptTrend, borderColor: PALETTE.coral.line, backgroundColor: "rgba(232, 90, 74, 0.14)", fill: false, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+        ],
+        0,
+        Math.max(1, Math.ceil(exceptionMax * 1.08)),
+        "个",
+        xLabels
+      );
+    });
   }
 
   function formatEngineeringNum(n) {
@@ -2498,10 +2537,14 @@
     updateChartMetaTexts();
     filterStabilityCards();
     if (topoMode) renderTopo();
-    if (typeof Chart === "undefined") return;
+    if (typeof Chart === "undefined") {
+      showPlanChartLoadIssue(true);
+      return;
+    }
+    showPlanChartLoadIssue(false);
     renderCharts(applyTimeRangeToCharts(data.charts));
-    renderDeviceRadarChart();
-    renderExtraCharts();
+    runPlanChartTask("device-radar", renderDeviceRadarChart);
+    runPlanChartTask("extra-charts", renderExtraCharts);
   }
 
   function onScopeChange(scope) {
@@ -2683,25 +2726,6 @@
     pane.dataset.scopeBound = "1";
   }
 
-  function withChartLibrary(done) {
-    if (typeof Chart !== "undefined") {
-      done();
-      return;
-    }
-    var fallbackSrc = "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js";
-    var existing = document.querySelector('script[data-plan-chart-fallback="1"]');
-    if (existing) {
-      existing.addEventListener("load", done, { once: true });
-      return;
-    }
-    var script = document.createElement("script");
-    script.src = fallbackSrc;
-    script.dataset.planChartFallback = "1";
-    script.onload = done;
-    script.onerror = done;
-    document.head.appendChild(script);
-  }
-
   function activePlanChartCount() {
     var pane = document.querySelector('.content-pane[data-page-id="ops-overview-plan"]');
     if (!pane) return 0;
@@ -2718,10 +2742,11 @@
         var pane = document.querySelector('.content-pane[data-page-id="ops-overview-plan"]');
         if (!pane || !pane.classList.contains("is-active")) return;
         if (typeof Chart === "undefined") return;
-        if (activePlanChartCount() < 3) {
+        if (activePlanChartCount() < 8) {
           refreshDashboard();
+        } else {
+          resizeCharts();
         }
-        resizeCharts();
       }, delay);
     });
   }
@@ -2730,11 +2755,9 @@
     var pane = document.querySelector('.content-pane[data-page-id="ops-overview-plan"]');
     if (!pane) return;
     bindScopeControls();
-    withChartLibrary(function () {
-      refreshDashboard();
-      schedulePlanChartRelayout();
-      if (typeof Chart !== "undefined") pane.dataset.chartsReady = "1";
-    });
+    refreshDashboard();
+    schedulePlanChartRelayout();
+    if (typeof Chart !== "undefined") pane.dataset.chartsReady = "1";
   }
 
   function resizeCharts() {

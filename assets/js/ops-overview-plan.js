@@ -2683,12 +2683,58 @@
     pane.dataset.scopeBound = "1";
   }
 
+  function withChartLibrary(done) {
+    if (typeof Chart !== "undefined") {
+      done();
+      return;
+    }
+    var fallbackSrc = "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js";
+    var existing = document.querySelector('script[data-plan-chart-fallback="1"]');
+    if (existing) {
+      existing.addEventListener("load", done, { once: true });
+      return;
+    }
+    var script = document.createElement("script");
+    script.src = fallbackSrc;
+    script.dataset.planChartFallback = "1";
+    script.onload = done;
+    script.onerror = done;
+    document.head.appendChild(script);
+  }
+
+  function activePlanChartCount() {
+    var pane = document.querySelector('.content-pane[data-page-id="ops-overview-plan"]');
+    if (!pane) return 0;
+    var total = 0;
+    pane.querySelectorAll("canvas").forEach(function (canvas) {
+      if (typeof Chart !== "undefined" && Chart.getChart(canvas)) total += 1;
+    });
+    return total;
+  }
+
+  function schedulePlanChartRelayout() {
+    [0, 120, 400].forEach(function (delay) {
+      setTimeout(function () {
+        var pane = document.querySelector('.content-pane[data-page-id="ops-overview-plan"]');
+        if (!pane || !pane.classList.contains("is-active")) return;
+        if (typeof Chart === "undefined") return;
+        if (activePlanChartCount() < 3) {
+          refreshDashboard();
+        }
+        resizeCharts();
+      }, delay);
+    });
+  }
+
   function initOpsOverviewCharts() {
     var pane = document.querySelector('.content-pane[data-page-id="ops-overview-plan"]');
     if (!pane) return;
     bindScopeControls();
-    refreshDashboard();
-    if (typeof Chart !== "undefined") pane.dataset.chartsReady = "1";
+    withChartLibrary(function () {
+      refreshDashboard();
+      schedulePlanChartRelayout();
+      if (typeof Chart !== "undefined") pane.dataset.chartsReady = "1";
+    });
   }
 
   function resizeCharts() {
@@ -2699,7 +2745,10 @@
 
   global.OpsOverviewPlan = {
     init: initOpsOverviewCharts,
-    resize: resizeCharts,
+    resize: function () {
+      resizeCharts();
+      schedulePlanChartRelayout();
+    },
     renderEngineeringTable: renderEngineeringTable,
   };
 

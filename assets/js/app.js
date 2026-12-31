@@ -281,6 +281,11 @@
         requestAnimationFrame(function () {
           window.OpsOverviewPlan.resize();
         });
+        setTimeout(function () {
+          if (activePageId === "ops-overview-plan" && window.OpsOverviewPlan) {
+            window.OpsOverviewPlan.resize();
+          }
+        }, 500);
       });
     }
 
